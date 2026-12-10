@@ -103,7 +103,9 @@
                             <td>
                                 <abbr title="@payment.PayedAtUtc.ToOsloDateTime()">@payment.PayedAtUtc.ToOsloDate()</abbr>
                             </td>
-                            <td>@payment.Description</td>
+                            <td>
+                                <a asp-page="/Manage/Receipt" asp-route-id="@payment.Id" title="Vis kvittering">@payment.Description</a>
+                            </td>
                             <td>@payment.Amount.FormatMoney()</td>
                         </tr>
                     }

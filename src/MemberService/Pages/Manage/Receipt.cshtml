@@ -1,0 +1,91 @@
+@page "{id}"
+@model ReceiptModel
+@{
+    ViewData["Title"] = "Kvittering";
+}
+
+<div class="d-print-none mb-3">
+    <a asp-page="/Manage/Index">&larr; Tilbake til profilen</a>
+</div>
+
+<div class="card shadow-sm mx-auto" style="max-width: 40rem;">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">Kvittering</h3>
+        @if (Model.Payment.Refunded)
+        {
+            <span class="badge badge-danger">Refundert</span>
+        }
+        else
+        {
+            <span class="badge badge-success">Betalt</span>
+        }
+    </div>
+    <div class="card-body">
+        <div class="mb-4">
+            <strong>Bårdar Swing Club</strong><br />
+            <span class="text-muted">Organisasjonsnummer: 984 120 435</span>
+        </div>
+
+        <dl class="row">
+            <dt class="col-sm-4">Betalt av</dt>
+            <dd class="col-sm-8">
+                @Model.PayerName<br />
+                <span class="text-muted">@Model.PayerEmail</span>
+            </dd>
+
+            <dt class="col-sm-4">Dato</dt>
+            <dd class="col-sm-8">@Model.Payment.PayedAtUtc.ToOsloDateTime()</dd>
+
+            @if (Model.PaymentMethod != null)
+            {
+                <dt class="col-sm-4">Betalingsmåte</dt>
+                <dd class="col-sm-8">@Model.PaymentMethod</dd>
+            }
+
+            <dt class="col-sm-4">Referanse</dt>
+            <dd class="col-sm-8 text-monospace text-small">@(Model.Payment.VippsOrderId ?? Model.Payment.StripeChargeId ?? Model.Payment.Id)</dd>
+        </dl>
+
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Beskrivelse</th>
+                    <th class="text-right">Beløp</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        @Model.Payment.Description
+                        @if (Model.Items.Any())
+                        {
+                            <ul class="text-muted text-small mb-0 pl-3">
+                                @foreach (var item in Model.Items)
+                                {
+                                    <li>@item</li>
+                                }
+                            </ul>
+                        }
+                    </td>
+                    <td class="text-right text-nowrap">@Model.Payment.Amount.FormatMoney()</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th>Totalt betalt</th>
+                    <th class="text-right text-nowrap @(Model.Payment.Refunded ? "line-through" : "")">@Model.Payment.Amount.FormatMoney()</th>
+                </tr>
+            </tfoot>
+        </table>
+
+        @if (Model.Payment.Refunded)
+        {
+            <p class="text-danger mt-3 mb-0">Denne betalingen er refundert.</p>
+        }
+    </div>
+    <div class="card-footer d-print-none text-right">
+        <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+            <i class="bi bi-printer"></i> Skriv ut
+        </button>
+    </div>
+</div>
