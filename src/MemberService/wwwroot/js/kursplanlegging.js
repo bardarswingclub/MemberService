@@ -174,14 +174,22 @@
     }
 
     let roomsTimer = null;
+    let roomsSaving = Promise.resolve();
+    function saveRoomsNow() {
+        clearTimeout(roomsTimer);
+        roomsTimer = null;
+        roomsSaving = saving(() => request('PUT', `/${planId}/rooms`, plan.rooms));
+        return roomsSaving;
+    }
+
     function saveRooms() {
         clearTimeout(roomsTimer);
         status('Lagrer…');
-        roomsTimer = setTimeout(() => {
-            roomsTimer = null;
-            saving(() => request('PUT', `/${planId}/rooms`, plan.rooms));
-        }, 400);
+        roomsTimer = setTimeout(saveRoomsNow, 400);
     }
+
+    // Venter til endringer i salene er lagret, før noe som leser dem på serveren
+    const roomsSaved = () => roomsTimer ? saveRoomsNow() : roomsSaving;
 
     // Forlater man siden før forsinket lagring av salene har gått, sendes den med en gang
     window.addEventListener('pagehide', () => {
@@ -796,6 +804,65 @@
 
         roomsChanged();
         pasteModal.modal('hide');
+    });
+
+    // ---------- Eksport av salbruk ----------
+
+    const usageVenue = document.getElementById('kp-u-venue');
+    const usageText = document.getElementById('kp-u-text');
+    const usageStatus = document.getElementById('kp-u-status');
+    const usageCopy = document.getElementById('kp-u-copy');
+    let usageReports = [];
+
+    function usageMessage(text, isError) {
+        usageStatus.textContent = text;
+        usageStatus.classList.toggle('text-danger', !!isError);
+    }
+
+    function showUsage() {
+        const selected = usageVenue.value === '' ? usageReports : [usageReports[Number(usageVenue.value)]];
+        usageText.value = selected.map(r => r.text).join('\n\n');
+        usageMessage('');
+    }
+
+    async function openUsage() {
+        usageReports = [];
+        usageText.value = '';
+        usageVenue.replaceChildren();
+        usageCopy.disabled = true;
+        usageMessage('Henter…');
+        $('#kp-usage-modal').modal('show');
+
+        try {
+            await roomsSaved();
+            usageReports = await request('GET', `/${planId}/room-usage`);
+        } catch (e) {
+            usageMessage('Klarte ikke å lage oversikten: ' + e.message, true);
+            return;
+        }
+
+        if (!usageReports.length) {
+            usageMessage('Ingen saler er reservert i denne planen.');
+            return;
+        }
+
+        setChildren(usageVenue,
+            usageReports.map((r, i) => el('option', { value: i }, r.venue)),
+            usageReports.length > 1 && el('option', { value: '' }, 'Alle steder'));
+        usageCopy.disabled = false;
+        showUsage();
+    }
+
+    document.getElementById('kp-usage').addEventListener('click', openUsage);
+    usageVenue.addEventListener('change', showUsage);
+    usageCopy.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(usageText.value);
+            usageMessage('Teksten er kopiert');
+        } catch {
+            usageText.select();
+            usageMessage('Klarte ikke å kopiere. Teksten er markert, så du kan kopiere den selv.', true);
+        }
     });
 
     // ---------- Drag & drop ----------

@@ -37,6 +37,20 @@ public class CoursePlanApiController(MemberContext database) : ControllerBase
                 .ToList());
     }
 
+    /// <summary>Tekstlig oversikt per sted over reserverte og brukte saler, til dem vi leier av.</summary>
+    [HttpGet("{id}/room-usage")]
+    public async Task<ActionResult<List<RoomUsageReport.VenueReport>>> RoomUsage(Guid id)
+    {
+        var plan = await database.CoursePlans
+            .Include(p => p.Courses)
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Id == id);
+
+        if (plan is null) return NotFound();
+
+        return RoomUsageReport.Create(plan);
+    }
+
     [HttpPut("{id}/rooms")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SaveRooms(Guid id, [FromBody] List<Room> rooms)

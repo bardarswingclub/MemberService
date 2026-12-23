@@ -88,6 +88,7 @@
             <div class="d-flex flex-wrap align-items-center mb-3">
                 <button type="button" class="btn btn-outline-secondary mr-2" id="kp-add-room"><i class="bi bi-plus"></i> Ny sal</button>
                 <button type="button" class="btn btn-outline-secondary mr-2" id="kp-paste"><i class="bi bi-clipboard"></i> Lim inn bestilling</button>
+                <button type="button" class="btn btn-outline-secondary mr-2" id="kp-usage"><i class="bi bi-file-text"></i> Eksporter salbruk</button>
                 <span class="text-muted small">Salene vi leier, med ukedager og tider. Endringer lagres automatisk.</span>
             </div>
             <div id="kp-rooms"></div>
@@ -191,6 +192,35 @@ Sal 5  Tirsdag 19:00 - 20:30"></textarea>
                 <button type="submit" class="btn btn-primary" id="kp-p-save" disabled>Legg til</button>
             </div>
         </form>
+    </div>
+</div>
+
+<div class="modal fade" id="kp-usage-modal" tabindex="-1" role="dialog" aria-labelledby="kp-usage-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="kp-usage-title">Reserverte og brukte saler</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Lukk"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="kp-u-venue">Sted</label>
+                    <select class="form-control" id="kp-u-venue"></select>
+                </div>
+                <div class="form-group mb-0">
+                    <label for="kp-u-text">Tekst til utleier</label>
+                    <textarea class="form-control text-monospace small" id="kp-u-text" rows="16" readonly></textarea>
+                    <small class="form-text text-muted">
+                        En sal regnes som brukt de datoene et kurs er plassert i den i timeplanen. Ble et kurs avlyst eller flyttet, må datoene rettes i semestervisningen først.
+                    </small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <span class="small mr-auto" id="kp-u-status" role="status"></span>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Lukk</button>
+                <button type="button" class="btn btn-primary" id="kp-u-copy"><i class="bi bi-clipboard"></i> Kopier teksten</button>
+            </div>
+        </div>
     </div>
 </div>
 
