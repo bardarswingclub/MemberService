@@ -106,6 +106,7 @@ public class AuthorizationTests
     [TestCase(Policy.CanPlanCourses)]
     [TestCase(Policy.CanViewSemester)]
     [TestCase(Policy.CanCreateSemesterEvent)]
+    [TestCase(Policy.CanEditSocialAmbassador)]
     public async Task Coordinator_CanPlanAndCreateCourses(Policy policy)
         => (await IsAuthorized(Coordinator, policy)).ShouldBeTrue();
 
@@ -115,6 +116,7 @@ public class AuthorizationTests
     [TestCase(Policy.CanAddManualPayment)]
     [TestCase(Policy.CanUpdatePayments)]
     [TestCase(Policy.CanListPayments)]
+    [TestCase(Policy.CanEditPrices)]
     public async Task Coordinator_CannotChangeRolesFeesOrPayments(Policy policy)
         => (await IsAuthorized(Coordinator, policy)).ShouldBeFalse();
 
@@ -151,6 +153,18 @@ public class AuthorizationTests
     {
         (await IsAuthorized(Coordinator, policy, _party)).ShouldBeFalse();
         (await IsAuthorized(Coordinator, policy, _semesterWorkshop)).ShouldBeFalse();
+    }
+
+    [TestCase(SemesterRole.RoleType.Coordinator, true)]
+    [TestCase(SemesterRole.RoleType.Instructor, false)]
+    public async Task SemesterRole_OnlyCoordinatorCanEditSocialAmbassador(SemesterRole.RoleType role, bool expected)
+    {
+        var semester = await _database.Semesters.SingleAsync(s => s.Title == "Høsten 2026");
+        _database.SemesterRoles.Add(new SemesterRole { SemesterId = semester.Id, UserId = "user-1", Role = role });
+        await _database.SaveChangesAsync();
+
+        (await IsAuthorized(UserInRoles(), Policy.CanEditSocialAmbassador)).ShouldBe(expected);
+        (await IsAuthorized(UserInRoles(), Policy.CanEditPrices)).ShouldBeFalse();
     }
 
     [Test]

@@ -11,58 +11,50 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 
-[Authorize(nameof(Policy.CanEditPrices))]
+/// <summary>Koordinatorer styrer sosialambassadør, men bare styret kan sette priser. Derfor lagres de hver for seg.</summary>
+[Authorize(nameof(Policy.CanEditSocialAmbassador))]
 public class IndexModel : PageModel
 {
     private readonly MemberContext _database;
+    private readonly IAuthorizationService _authorizationService;
 
-    public IndexModel(MemberContext database)
+    public IndexModel(MemberContext database, IAuthorizationService authorizationService)
     {
         _database = database;
+        _authorizationService = authorizationService;
     }
 
-    [BindProperty]
-    public InputModel Input { get; set; }
+    public PricesInput Prices { get; private set; }
+
+    public SocialAmbassadorInput SocialAmbassador { get; private set; }
+
+    public bool CanEditPrices { get; private set; }
 
     public async Task<IActionResult> OnGet()
     {
-        var settings = await _database.FeeSettings.AsNoTracking().FirstOrDefaultAsync() ?? new FeeSettings();
-
-        Input = new()
-        {
-            MembershipPrice = (int)settings.MembershipPrice,
-            TrainingPrice = (int)settings.TrainingPrice,
-            ClassesPrice = (int)settings.ClassesPrice,
-            ExtraCoursePrice = (int)settings.ExtraCoursePrice,
-            SocialAmbassadorPrice = (int)settings.SocialAmbassadorPrice,
-            SocialAmbassadorEnabled = settings.SocialAmbassadorEnabled,
-            SocialAmbassadorText = settings.SocialAmbassadorText,
-            SocialAmbassadorTextEn = settings.SocialAmbassadorTextEn
-        };
+        await Load();
 
         return Page();
     }
 
-    public async Task<IActionResult> OnPost()
+    public async Task<IActionResult> OnPostPrices([FromForm(Name = nameof(Prices))] PricesInput input)
     {
-        if (!ModelState.IsValid) return Page();
+        if (!await _authorizationService.IsAuthorized(User, Policy.CanEditPrices)) return Forbid();
 
-        var settings = await _database.FeeSettings.FirstOrDefaultAsync();
-
-        if (settings is null)
+        if (!ModelState.IsValid)
         {
-            settings = new FeeSettings();
-            _database.FeeSettings.Add(settings);
+            await Load();
+            Prices = input;
+            return Page();
         }
 
-        settings.MembershipPrice = Input.MembershipPrice;
-        settings.TrainingPrice = Input.TrainingPrice;
-        settings.ClassesPrice = Input.ClassesPrice;
-        settings.ExtraCoursePrice = Input.ExtraCoursePrice;
-        settings.SocialAmbassadorPrice = Input.SocialAmbassadorPrice;
-        settings.SocialAmbassadorEnabled = Input.SocialAmbassadorEnabled;
-        settings.SocialAmbassadorText = Input.SocialAmbassadorText;
-        settings.SocialAmbassadorTextEn = Input.SocialAmbassadorTextEn;
+        var settings = await GetSettings();
+
+        settings.MembershipPrice = input.MembershipPrice;
+        settings.TrainingPrice = input.TrainingPrice;
+        settings.ClassesPrice = input.ClassesPrice;
+        settings.ExtraCoursePrice = input.ExtraCoursePrice;
+        settings.SocialAmbassadorPrice = input.SocialAmbassadorPrice;
 
         await _database.SaveChangesAsync();
 
@@ -71,7 +63,68 @@ public class IndexModel : PageModel
         return RedirectToPage();
     }
 
-    public class InputModel : IValidatableObject
+    public async Task<IActionResult> OnPostSocialAmbassador([FromForm(Name = nameof(SocialAmbassador))] SocialAmbassadorInput input)
+    {
+        if (!ModelState.IsValid)
+        {
+            await Load();
+            SocialAmbassador = input;
+            return Page();
+        }
+
+        var settings = await GetSettings();
+
+        settings.SocialAmbassadorEnabled = input.Enabled;
+        settings.SocialAmbassadorText = input.Text;
+        settings.SocialAmbassadorTextEn = input.TextEn;
+
+        await _database.SaveChangesAsync();
+
+        TempData.SetSuccessMessage("Sosialambassadør er lagret");
+
+        return RedirectToPage();
+    }
+
+    private async Task Load()
+    {
+        var settings = await _database.FeeSettings.AsNoTracking().FirstOrDefaultAsync() ?? new FeeSettings();
+
+        CanEditPrices = await _authorizationService.IsAuthorized(User, Policy.CanEditPrices);
+
+        Prices = new()
+        {
+            MembershipPrice = (int)settings.MembershipPrice,
+            TrainingPrice = (int)settings.TrainingPrice,
+            ClassesPrice = (int)settings.ClassesPrice,
+            ExtraCoursePrice = (int)settings.ExtraCoursePrice,
+            SocialAmbassadorPrice = (int)settings.SocialAmbassadorPrice
+        };
+
+        SocialAmbassador = new()
+        {
+            Enabled = settings.SocialAmbassadorEnabled,
+            Text = settings.SocialAmbassadorText,
+            TextEn = settings.SocialAmbassadorTextEn
+        };
+    }
+
+    private async Task<FeeSettings> GetSettings()
+        => await _database.FeeSettings.FirstOrDefaultAsync()
+            ?? _database.FeeSettings.Add(new FeeSettings()).Entity;
+
+    public class SocialAmbassadorInput
+    {
+        [DisplayName("Sosialambassadør er på")]
+        public bool Enabled { get; set; }
+
+        [DisplayName("Les mer-tekst på norsk")]
+        public string Text { get; set; }
+
+        [DisplayName("Les mer-tekst på engelsk")]
+        public string TextEn { get; set; }
+    }
+
+    public class PricesInput : IValidatableObject
     {
         private const int Max = 100_000;
 
@@ -94,15 +147,6 @@ public class IndexModel : PageModel
         [DisplayName("Kursmedlemskap for sosialambassadør (per semester)")]
         [Range(0, Max, ErrorMessage = "Prisen kan ikke være negativ")]
         public int SocialAmbassadorPrice { get; set; }
-
-        [DisplayName("Sosialambassadør er på")]
-        public bool SocialAmbassadorEnabled { get; set; }
-
-        [DisplayName("Les mer-tekst på norsk")]
-        public string SocialAmbassadorText { get; set; }
-
-        [DisplayName("Les mer-tekst på engelsk")]
-        public string SocialAmbassadorTextEn { get; set; }
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {

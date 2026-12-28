@@ -75,7 +75,7 @@
                                 <a class="nav-link text-white" asp-page="/Payments/Index">Betalinger</a>
                             </li>
                         }
-                        @if (await AuthorizationService.IsAuthorized(User, Policy.CanEditPrices))
+                        @if (await AuthorizationService.IsAuthorized(User, Policy.CanEditSocialAmbassador))
                         {
                             dividerNeeded = true;
                             <li class="nav-item">

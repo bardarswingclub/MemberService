@@ -7,64 +7,78 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h2>@ViewData["Title"]</h2>
-    <a class="btn btn-outline-primary" asp-page="/Prices/Motivation">Kort undersøkelse</a>
+    @if (Model.CanEditPrices)
+    {
+        <a class="btn btn-outline-primary" asp-page="/Prices/Motivation">Kort undersøkelse</a>
+    }
 </div>
 
-<form method="post">
-    <div class="card mb-3">
-        <h5 class="card-header">Medlemskap og kurs</h5>
-        <div class="card-body">
+<form method="post" asp-page-handler="Prices" class="card mb-3">
+    <h5 class="card-header">Medlemskap og kurs</h5>
+    <div class="card-body">
+        <fieldset disabled="@(!Model.CanEditPrices)">
             <div class="form-group">
-                <label asp-for="Input.MembershipPrice"></label>
-                <input class="form-control" asp-for="Input.MembershipPrice" min="1" />
-                <span asp-validation-for="Input.MembershipPrice" class="text-danger"></span>
+                <label asp-for="Prices.MembershipPrice"></label>
+                <input class="form-control" asp-for="Prices.MembershipPrice" min="1" />
+                <span asp-validation-for="Prices.MembershipPrice" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label asp-for="Input.TrainingPrice"></label>
-                <input class="form-control" asp-for="Input.TrainingPrice" min="1" />
-                <span asp-validation-for="Input.TrainingPrice" class="text-danger"></span>
+                <label asp-for="Prices.TrainingPrice"></label>
+                <input class="form-control" asp-for="Prices.TrainingPrice" min="1" />
+                <span asp-validation-for="Prices.TrainingPrice" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label asp-for="Input.ClassesPrice"></label>
-                <input class="form-control" asp-for="Input.ClassesPrice" min="1" />
-                <span asp-validation-for="Input.ClassesPrice" class="text-danger"></span>
+                <label asp-for="Prices.ClassesPrice"></label>
+                <input class="form-control" asp-for="Prices.ClassesPrice" min="1" />
+                <span asp-validation-for="Prices.ClassesPrice" class="text-danger"></span>
                 <small class="form-text text-muted">Inkluderer treningsavgiften. Årsmedlemskap kommer i tillegg.</small>
             </div>
-            <div class="form-group mb-0">
-                <label asp-for="Input.ExtraCoursePrice"></label>
-                <input class="form-control" asp-for="Input.ExtraCoursePrice" min="0" />
-                <span asp-validation-for="Input.ExtraCoursePrice" class="text-danger"></span>
+            <div class="form-group">
+                <label asp-for="Prices.ExtraCoursePrice"></label>
+                <input class="form-control" asp-for="Prices.ExtraCoursePrice" min="0" />
+                <span asp-validation-for="Prices.ExtraCoursePrice" class="text-danger"></span>
                 <small class="form-text text-muted">Betales når man godtar plass på kurs nummer 3, 4, 5 og så videre i samme semester. 0 betyr at ekstra kurs er gratis.</small>
             </div>
-        </div>
+            <div class="form-group">
+                <label asp-for="Prices.SocialAmbassadorPrice"></label>
+                <input class="form-control" asp-for="Prices.SocialAmbassadorPrice" min="0" />
+                <span asp-validation-for="Prices.SocialAmbassadorPrice" class="text-danger"></span>
+                <small class="form-text text-muted">Erstatter den vanlige kursavgiften. Årsmedlemskap kommer i tillegg. 0 betyr at sosialambassadør ikke kan velges.</small>
+            </div>
+        </fieldset>
+        @if (!Model.CanEditPrices)
+        {
+            <small class="text-muted">Bare styret kan endre prisene.</small>
+        }
     </div>
-
-    <div class="card mb-3">
-        <h5 class="card-header">Sosialambassadør</h5>
-        <div class="card-body">
-            <div class="form-group form-check">
-                <input class="form-check-input" asp-for="Input.SocialAmbassadorEnabled" />
-                <label class="form-check-label" asp-for="Input.SocialAmbassadorEnabled"></label>
-                <small class="form-text text-muted">Hovedbryter for alle kurs. Når den er på og prisen er større enn 0, vises valget på kursene der det er krysset av for sosialambassadør i kursoppsettet.</small>
-            </div>
-            <div class="form-group">
-                <label asp-for="Input.SocialAmbassadorPrice"></label>
-                <input class="form-control" asp-for="Input.SocialAmbassadorPrice" min="0" />
-                <span asp-validation-for="Input.SocialAmbassadorPrice" class="text-danger"></span>
-                <small class="form-text text-muted">Erstatter den vanlige kursavgiften. Årsmedlemskap kommer i tillegg.</small>
-            </div>
-            <div class="form-group">
-                <label asp-for="Input.SocialAmbassadorText"></label>
-                <textarea class="form-control" rows="5" asp-for="Input.SocialAmbassadorText"></textarea>
-            </div>
-            <div class="form-group">
-                <label asp-for="Input.SocialAmbassadorTextEn"></label>
-                <textarea class="form-control" rows="5" asp-for="Input.SocialAmbassadorTextEn"></textarea>
-                <small class="form-text text-muted">Den norske teksten brukes om denne er tom.</small>
-            </div>
-            <small class="text-muted">Du kan bruke <a href="https://www.markdownguide.org/basic-syntax/" target="_blank">Markdown</a>. Prisen legges automatisk til nederst.</small>
+    @if (Model.CanEditPrices)
+    {
+        <div class="card-footer">
+            <button type="submit" class="btn btn-success">Lagre priser</button>
         </div>
-    </div>
+    }
+</form>
 
-    <button type="submit" class="btn btn-success">Lagre</button>
+<form method="post" asp-page-handler="SocialAmbassador" class="card mb-3">
+    <h5 class="card-header">Sosialambassadør</h5>
+    <div class="card-body">
+        <div class="form-group form-check">
+            <input class="form-check-input" asp-for="SocialAmbassador.Enabled" />
+            <label class="form-check-label" asp-for="SocialAmbassador.Enabled"></label>
+            <small class="form-text text-muted">Hovedbryter for alle kurs. Når den er på og styret har satt en pris over 0, vises valget på kursene der det er krysset av for sosialambassadør i kursoppsettet.</small>
+        </div>
+        <div class="form-group">
+            <label asp-for="SocialAmbassador.Text"></label>
+            <textarea class="form-control" rows="5" asp-for="SocialAmbassador.Text"></textarea>
+        </div>
+        <div class="form-group">
+            <label asp-for="SocialAmbassador.TextEn"></label>
+            <textarea class="form-control" rows="5" asp-for="SocialAmbassador.TextEn"></textarea>
+            <small class="form-text text-muted">Den norske teksten brukes om denne er tom.</small>
+        </div>
+        <small class="text-muted">Du kan bruke <a href="https://www.markdownguide.org/basic-syntax/" target="_blank">Markdown</a>. Prisen legges automatisk til nederst.</small>
+    </div>
+    <div class="card-footer">
+        <button type="submit" class="btn btn-success">Lagre sosialambassadør</button>
+    </div>
 </form>

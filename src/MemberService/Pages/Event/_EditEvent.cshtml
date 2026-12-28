@@ -126,7 +126,7 @@
                     <label class="form-check-label" asp-for="AllowSocialAmbassador"></label>
                     @if (!(await FeeService.GetPrices()).SocialAmbassadorAvailable)
                     {
-                        <small class="form-text text-muted">Vises ikke i påmeldingen nå, fordi styret har skrudd av sosialambassadør eller ikke satt noen pris.</small>
+                        <small class="form-text text-muted">Vises ikke i påmeldingen nå, fordi sosialambassadør er skrudd av eller mangler pris under Priser.</small>
                     }
                 </div>
             </div>

@@ -54,4 +54,5 @@ public enum Policy
     CanPlanCourses,
 
     CanEditPrices,
+    CanEditSocialAmbassador,
 }
