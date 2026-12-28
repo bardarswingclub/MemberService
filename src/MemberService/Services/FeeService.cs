@@ -25,7 +25,8 @@ public class FeeService
         => await _database.FeeSettings.AsNoTracking().FirstOrDefaultAsync() ?? new FeeSettings();
 
     /// <param name="user">Må være hentet med betalinger. Null for besøkende som ikke er logget inn.</param>
-    public async Task<FeeQuote> GetQuote(User user, string type)
+    /// <param name="eventId">Arrangementet avgiften betales for å delta på, om det er noe.</param>
+    public async Task<FeeQuote> GetQuote(User user, string type, Guid? eventId = null)
     {
         var prices = await GetPrices();
         var semester = await _database.Semesters.Current(s => new { s.Id, s.SignupOpensAt });
@@ -35,6 +36,11 @@ public class FeeService
             && await IsSocialAmbassador(user.Id, semester.Id);
 
         var (status, fee) = user.GetFee(type, prices, ambassador);
+
+        if (fee is not null && user is not null && eventId is Guid id && await IsNeededForPartyOrWorkshop(user.Id, id, fee))
+        {
+            return new(status, fee, FeeBlock.None, semester?.SignupOpensAt);
+        }
 
         var hasCourseSpot = fee?.IncludesClasses == true
             && user is not null
@@ -130,6 +136,18 @@ public class FeeService
 
         await _database.SaveChangesAsync();
     }
+
+    /// <summary>
+    /// Sperrene gjelder ikke når man har fått plass på en fest eller workshop. Kursavgift kan da bare betales om arrangementet krever den.
+    /// </summary>
+    private Task<bool> IsNeededForPartyOrWorkshop(string userId, Guid eventId, Fee fee)
+        => _database.EventSignups.AnyAsync(s => s.UserId == userId
+            && s.EventId == eventId
+            && s.Status == Status.Approved
+            && (s.Event.Type == EventType.Party || s.Event.Type == EventType.Workshop)
+            && (!fee.IncludesClasses || s.Event.SignupOptions.RequiresClassesFee)
+            && !s.Event.Cancelled
+            && !s.Event.Archived);
 
     private Task<bool> HasCourseSpot(string userId, Guid semesterId)
         => _database.EventSignups.AnyAsync(s => s.UserId == userId

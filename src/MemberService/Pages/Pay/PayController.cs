@@ -43,11 +43,11 @@ public class PayController : Controller
     [ValidateAntiForgeryToken]
     [Authorize]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public async Task<IActionResult> Fee([FromForm] string type, [FromForm] string method, [FromForm] bool newsletter, [FromForm] Guid[] motivations, string returnUrl = null)
+    public async Task<IActionResult> Fee([FromForm] string type, [FromForm] string method, [FromForm] bool newsletter, [FromForm] Guid[] motivations, [FromForm] Guid? eventId, string returnUrl = null)
     {
         var user = await GetCurrentUser();
 
-        var quote = await _feeService.GetQuote(user, type);
+        var quote = await _feeService.GetQuote(user, type, eventId);
 
         if (!quote.CanPay)
         {

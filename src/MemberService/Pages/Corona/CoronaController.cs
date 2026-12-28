@@ -9,6 +9,8 @@ using Microsoft.EntityFrameworkCore;
 
 using Stripe;
 
+// Koronarefusjonen er sperret, og sidene svarer 404. Fjern [NonController] for å åpne den igjen.
+[NonController]
 public class CoronaController : Controller
 {
     private readonly MemberContext _database;

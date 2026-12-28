@@ -17,18 +17,18 @@ public class PayFeeViewComponent : ViewComponent
         _feeService = feeService;
     }
 
-    public async Task<IViewComponentResult> InvokeAsync(string type, string label)
+    public async Task<IViewComponentResult> InvokeAsync(string type, string label, Guid? eventId = null)
     {
         var user = await _database.Users
             .Include(x => x.Payments)
             .SingleUser(UserClaimsPrincipal);
 
-        var quote = await _feeService.GetQuote(user, type);
+        var quote = await _feeService.GetQuote(user, type, eventId);
 
-        return View(new Model(type, label, quote));
+        return View(new Model(type, label, quote, eventId));
     }
 
-    public record Model(string Type, string Label, FeeQuote Quote)
+    public record Model(string Type, string Label, FeeQuote Quote, Guid? EventId)
     {
         public decimal Amount => Quote.Fee.Amount;
 

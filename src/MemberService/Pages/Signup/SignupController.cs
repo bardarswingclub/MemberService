@@ -338,7 +338,7 @@ public class SignupController : Controller
     private async Task<IActionResult> PayFeeToAccept(EventSignup signup, User user, string feeType, decimal extraCoursePrice, string method, Guid[] motivations)
     {
         var id = signup.EventId;
-        var quote = await _feeService.GetQuote(user, feeType);
+        var quote = await _feeService.GetQuote(user, feeType, id);
 
         // Siden forklarer hvorfor avgiften ikke kan betales ennå
         if (!quote.CanPay) return RedirectToAction(nameof(Event), new { id });
@@ -391,7 +391,7 @@ public class SignupController : Controller
             SignupRequirement.MustPayTrainingFeeAndPrice => Fee.Training,
             SignupRequirement.MustBeMemberAndPay => Fee.Membership,
             _ => requirement.GetFeeType()
-        });
+        }, acceptModel.Id);
 
         return acceptModel with { Quote = quote, MustPayAmount = quote.Fee.Amount };
     }

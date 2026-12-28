@@ -110,6 +110,30 @@ public class FeeServiceTests
         (await _service.GetQuote(_user, Fee.Classes)).Block.ShouldBe(FeeBlock.NoCourseSpot);
     }
 
+    [TestCase(EventType.Party, Status.Approved, true)]
+    [TestCase(EventType.Workshop, Status.Approved, true)]
+    [TestCase(EventType.Workshop, Status.Pending, false)]
+    [TestCase(EventType.Class, Status.Approved, false)]
+    public async Task Membership_CanBePaidBeforeSignupOpensForPartyOrWorkshop(EventType type, Status status, bool canPay)
+    {
+        _semester.SignupOpensAt = Now.AddDays(1);
+        var signup = await AddSignup(status, type);
+
+        (await _service.GetQuote(_user, Fee.Membership, signup.EventId)).CanPay.ShouldBe(canPay);
+        (await _service.GetQuote(_user, Fee.Membership)).CanPay.ShouldBeFalse();
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task Classes_CanBePaidForWorkshopOnlyWhenRequired(bool required)
+    {
+        var signup = await AddSignup(Status.Approved, EventType.Workshop);
+        signup.Event.SignupOptions.RequiresClassesFee = required;
+        await _database.SaveChangesAsync();
+
+        (await _service.GetQuote(_user, Fee.Classes, signup.EventId)).CanPay.ShouldBe(required);
+    }
+
     [Test]
     public async Task Classes_AmbassadorPaysOwnPrice()
     {

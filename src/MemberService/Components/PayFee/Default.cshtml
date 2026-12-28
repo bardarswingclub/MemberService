@@ -8,6 +8,7 @@
 
 <form asp-controller="Pay" asp-action="Fee" method="post">
     <input type="hidden" name="type" value="@Model.Type" />
+    <input type="hidden" name="eventId" value="@Model.EventId" />
     @if (Model.OffersNewsletter)
     {
         <div class="custom-control custom-checkbox text-left mb-2">
