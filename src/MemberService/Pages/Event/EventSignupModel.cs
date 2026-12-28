@@ -23,6 +23,8 @@ public class EventSignupModel
 
     public RolePreference RolePreferences { get; private set; }
 
+    public bool SocialAmbassador { get; private set; }
+
     public bool Selected { get; private set; }
 
     public bool Ressursperson { get; set; }
@@ -44,6 +46,7 @@ public class EventSignupModel
             Partner = PartnerSignupModel.Create(s.PartnerEmail, partner, s.EventId),
             Role = s.Role,
             RolePreferences = s.RolePreferences != RolePreference.None ? s.RolePreferences : RolePreferenceExtensions.FromRole(s.Role),
+            SocialAmbassador = s.SocialAmbassador,
             AuditLog = s.AuditLog.ToList(),
             Ressursperson = ressursperson
 

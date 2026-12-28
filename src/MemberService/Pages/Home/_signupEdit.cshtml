@@ -20,6 +20,15 @@
                 }
             }
 
+        }
+
+        @if (Model.SocialAmbassador)
+        {
+            @: (sosialambassadør)
+        }
+
+        @if (Model.RoleSignup || Model.AllowSocialAmbassador)
+        {
             <a asp-page="/Signup/Edit" asp-route-id="@Model.EventId">Endre?</a>
         }
 

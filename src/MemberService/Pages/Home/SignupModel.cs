@@ -1,5 +1,7 @@
 ﻿namespace MemberService.Pages.Home;
 
+using MemberService.Services;
+
 public class SignupModel
 {
     public IReadOnlyCollection<CourseModel> Courses { get; set; }
@@ -14,8 +16,6 @@ public class SignupModel
 
     public decimal ExtraCoursePrice { get; set; }
 
-    /// <summary>Null når valget ikke skal vises.</summary>
-    public SocialAmbassadorModel SocialAmbassador { get; set; }
-
-    public record SocialAmbassadorModel(decimal Price, string Text, bool Selected);
+    /// <summary>Null når valget ikke skal vises på noen kurs.</summary>
+    public SocialAmbassadorOffer SocialAmbassador { get; set; }
 }

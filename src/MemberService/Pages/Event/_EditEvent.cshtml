@@ -1,5 +1,6 @@
 ﻿@using MemberService.Data.ValueTypes
 @model EventInputModel
+@inject FeeService FeeService
 
 <input type="hidden" asp-for="SemesterId"/>
 
@@ -120,6 +121,14 @@
                 <input type="hidden" asp-for="RequiresMembershipFee" value="true" />
                 <input type="hidden" asp-for="RequiresTrainingFee" value="true" />
                 <input type="hidden" asp-for="RequiresClassesFee" value="true" />
+                <div class="form-group form-check">
+                    <input type="checkbox" class="form-check-input" asp-for="AllowSocialAmbassador">
+                    <label class="form-check-label" asp-for="AllowSocialAmbassador"></label>
+                    @if (!(await FeeService.GetPrices()).SocialAmbassadorAvailable)
+                    {
+                        <small class="form-text text-muted">Vises ikke i påmeldingen nå, fordi styret har skrudd av sosialambassadør eller ikke satt noen pris.</small>
+                    }
+                </div>
             </div>
         }
         else

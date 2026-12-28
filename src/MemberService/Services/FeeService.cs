@@ -11,6 +11,8 @@ public record FeeQuote(FeeStatus Status, Fee Fee, FeeBlock Block, DateTime? Sign
     public bool CanPay => Status == FeeStatus.Unpaid && Block == FeeBlock.None;
 }
 
+public record SocialAmbassadorOffer(decimal Price, string Text);
+
 /// <summary>Samler alt som avgjør hva et medlem skal betale, og om det kan betales nå.</summary>
 public class FeeService
 {
@@ -33,7 +35,7 @@ public class FeeService
 
         var ambassador = user is not null
             && semester is not null
-            && await IsSocialAmbassador(user.Id, semester.Id);
+            && await CourseSpots(user.Id, semester.Id).AnyAsync(s => s.SocialAmbassador);
 
         var (status, fee) = user.GetFee(type, prices, ambassador);
 
@@ -45,13 +47,26 @@ public class FeeService
         var hasCourseSpot = fee?.IncludesClasses == true
             && user is not null
             && semester is not null
-            && await HasCourseSpot(user.Id, semester.Id);
+            && await CourseSpots(user.Id, semester.Id).AnyAsync();
 
         return new(status, fee, fee.GetBlock(semester?.SignupOpensAt, hasCourseSpot), semester?.SignupOpensAt);
     }
 
-    public Task<bool> IsSocialAmbassador(string userId, Guid semesterId)
-        => _database.SocialAmbassadors.AnyAsync(a => a.UserId == userId && a.SemesterId == semesterId);
+    /// <summary>
+    /// Tilbudet om å være sosialambassadør, eller null om det er skrudd av under Priser. Det gjelder bare kurs med
+    /// <see cref="EventSignupOptions.AllowSocialAmbassador"/>. Valget styrer kursavgiften, så det kan ikke tas etter at den er betalt.
+    /// </summary>
+    /// <param name="user">Må være hentet med betalinger.</param>
+    public async Task<SocialAmbassadorOffer> GetSocialAmbassadorOffer(User user)
+    {
+        var prices = await GetPrices();
+
+        return prices.SocialAmbassadorAvailable
+            && !user.HasPayedClassesFeeThisSemester()
+            && !user.ExemptFromClassesFee
+                ? new(prices.SocialAmbassadorPrice, prices.SocialAmbassadorText.OrEnglish(prices.SocialAmbassadorTextEn))
+                : null;
+    }
 
     /// <summary>Tillegget for å godta plassen på dette kurset, 0 om kurset dekkes av kursavgiften.</summary>
     public async Task<decimal> GetExtraCoursePrice(User user, Guid eventId)
@@ -149,8 +164,9 @@ public class FeeService
             && !s.Event.Cancelled
             && !s.Event.Archived);
 
-    private Task<bool> HasCourseSpot(string userId, Guid semesterId)
-        => _database.EventSignups.AnyAsync(s => s.UserId == userId
+    /// <summary>Kursene medlemmet har fått plass på i semesteret.</summary>
+    private IQueryable<EventSignup> CourseSpots(string userId, Guid semesterId)
+        => _database.EventSignups.Where(s => s.UserId == userId
             && (s.Status == Status.Approved || s.Status == Status.AcceptedAndPayed)
             && s.Event.Type == EventType.Class
             && s.Event.SemesterId == semesterId

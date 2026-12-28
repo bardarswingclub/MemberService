@@ -66,6 +66,7 @@ public class EditModel : EventInputModel
         AutoAcceptedSignups = model.SignupOptions.AutoAcceptedSignups;
         ExcludeOrigin = model.SignupOptions.ExcludeOrigin;
         ExcludeSpecialNeeds = model.SignupOptions.ExcludeSpecialNeeds;
+        AllowSocialAmbassador = model.SignupOptions.AllowSocialAmbassador;
 
         return Page();
     }

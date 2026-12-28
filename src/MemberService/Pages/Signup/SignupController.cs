@@ -86,7 +86,7 @@ public class SignupController : Controller
                     Role = eventSignup.Role,
                     RolePreferences = eventSignup.RolePreferences != RolePreference.None ? eventSignup.RolePreferences : RolePreferenceExtensions.FromRole(eventSignup.Role),
                     PartnerEmail = eventSignup.PartnerEmail,
-                    CanEdit = eventSignup.CanEdit() && !ev.IsArchived && (ev.Options.RoleSignup || ev.SurveyId.HasValue)
+                    CanEdit = eventSignup.CanEdit() && !ev.IsArchived && (ev.Options.RoleSignup || ev.Options.AllowSocialAmbassador || ev.SurveyId.HasValue)
                 });
             }
 
@@ -135,6 +135,7 @@ public class SignupController : Controller
                     AllowedRoles = ev.Options.AllowedRoles.OrDefault(),
                     SignupHelp = ev.Options.SignupHelp,
                     SurveyId = ev.SurveyId,
+                    SocialAmbassador = ev.Options.AllowSocialAmbassador ? await _feeService.GetSocialAmbassadorOffer(user) : null,
                     CollectOrigin = ev.Type.CollectsParticipantInfo() && !ev.Options.ExcludeOrigin,
                     CollectSpecialNeeds = ev.Type.CollectsParticipantInfo() && !ev.Options.ExcludeSpecialNeeds
                 });
@@ -195,6 +196,9 @@ public class SignupController : Controller
 
         var signup = user.AddEventSignup(id, role, input.PartnerEmail, autoAccept);
         signup.RolePreferences = preferences;
+        signup.SocialAmbassador = input.SocialAmbassador
+            && model.SignupOptions.AllowSocialAmbassador
+            && await _feeService.GetSocialAmbassadorOffer(user) is not null;
 
         if (model.CollectsOrigin())
         {

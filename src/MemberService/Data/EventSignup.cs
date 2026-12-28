@@ -33,6 +33,9 @@ public class EventSignup
 
     public string SpecialNeeds { get; set; }
 
+    /// <summary>Vil være sosialambassadør på kurset, og betaler sosialambassadørprisen når plassen er tildelt.</summary>
+    public bool SocialAmbassador { get; set; }
+
     public Status Status { get; set; }
 
     public string PaymentId { get; set; }

@@ -95,7 +95,7 @@ public class IndexModel : PageModel
         [Range(0, Max, ErrorMessage = "Prisen kan ikke være negativ")]
         public int SocialAmbassadorPrice { get; set; }
 
-        [DisplayName("Vis valget under kurspåmelding")]
+        [DisplayName("Sosialambassadør er på")]
         public bool SocialAmbassadorEnabled { get; set; }
 
         [DisplayName("Les mer-tekst på norsk")]

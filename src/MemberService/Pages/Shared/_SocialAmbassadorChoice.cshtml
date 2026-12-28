@@ -1,0 +1,7 @@
+@model (string Name, string Value, bool Selected, bool Disabled)
+
+<div class="custom-control custom-checkbox mt-4">
+    <input type="checkbox" class="custom-control-input" id="social-ambassador-@Model.Value" name="@Model.Name" value="@Model.Value" checked="@Model.Selected" disabled="@Model.Disabled" />
+    <label class="custom-control-label" for="social-ambassador-@Model.Value">@Localizer["Jeg vil være sosialambassadør"]</label>
+    <button type="button" class="btn btn-link btn-sm p-0 ml-2 align-baseline" data-toggle="modal" data-target="#social-ambassador-info">@Localizer["Les mer"]</button>
+</div>

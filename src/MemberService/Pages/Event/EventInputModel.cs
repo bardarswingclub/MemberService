@@ -109,4 +109,8 @@ public abstract class EventInputModel : PageModel
     [BindProperty]
     [DisplayName("Ikke spør om allergier og andre behov")]
     public bool ExcludeSpecialNeeds { get; set; }
+
+    [BindProperty]
+    [DisplayName("Deltakere kan velge å være sosialambassadør")]
+    public bool AllowSocialAmbassador { get; set; }
 }

@@ -1,6 +1,7 @@
 namespace MemberService.Pages.Signup;
 
 using MemberService.Data.ValueTypes;
+using MemberService.Services;
 
 public class SignupModel
 {
@@ -19,6 +20,9 @@ public class SignupModel
     public bool CollectOrigin { get; init; }
 
     public bool CollectSpecialNeeds { get; init; }
+
+    /// <summary>Null når valget ikke skal vises.</summary>
+    public SocialAmbassadorOffer SocialAmbassador { get; init; }
 
     public string RoleSignupHelp { get; init; }
 

@@ -21,6 +21,8 @@ public class SignupInputModel
     [StringLength(500)]
     public string SpecialNeeds { get; set; }
 
+    public bool SocialAmbassador { get; set; }
+
     public RolePreference Preference { get; set; }
 
     public IList<Answer> Answers { get; set; } = new List<Answer>();

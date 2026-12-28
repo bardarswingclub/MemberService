@@ -13,6 +13,20 @@ namespace MemberService.Data.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.AddColumn<bool>(
+                name: "SocialAmbassador",
+                table: "EventSignups",
+                type: "bit",
+                nullable: false,
+                defaultValue: false);
+
+            migrationBuilder.AddColumn<bool>(
+                name: "AllowSocialAmbassador",
+                table: "EventSignupOptions",
+                type: "bit",
+                nullable: false,
+                defaultValue: false);
+
             migrationBuilder.CreateTable(
                 name: "FeeSettings",
                 columns: table => new
@@ -45,31 +59,6 @@ namespace MemberService.Data.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_MotivationOptions", x => x.Id);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "SocialAmbassadors",
-                columns: table => new
-                {
-                    SemesterId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    ChosenAt = table.Column<DateTime>(type: "datetime2", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SocialAmbassadors", x => new { x.SemesterId, x.UserId });
-                    table.ForeignKey(
-                        name: "FK_SocialAmbassadors_AspNetUsers_UserId",
-                        column: x => x.UserId,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_SocialAmbassadors_Semesters_SemesterId",
-                        column: x => x.SemesterId,
-                        principalTable: "Semesters",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
@@ -121,11 +110,6 @@ namespace MemberService.Data.Migrations
                 name: "IX_MotivationAnswers_OptionId",
                 table: "MotivationAnswers",
                 column: "OptionId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_SocialAmbassadors_UserId",
-                table: "SocialAmbassadors",
-                column: "UserId");
         }
 
         /// <inheritdoc />
@@ -138,10 +122,15 @@ namespace MemberService.Data.Migrations
                 name: "MotivationAnswers");
 
             migrationBuilder.DropTable(
-                name: "SocialAmbassadors");
-
-            migrationBuilder.DropTable(
                 name: "MotivationOptions");
+
+            migrationBuilder.DropColumn(
+                name: "SocialAmbassador",
+                table: "EventSignups");
+
+            migrationBuilder.DropColumn(
+                name: "AllowSocialAmbassador",
+                table: "EventSignupOptions");
         }
     }
 }

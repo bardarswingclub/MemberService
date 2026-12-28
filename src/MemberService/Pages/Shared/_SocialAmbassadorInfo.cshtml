@@ -1,12 +1,4 @@
-@model SignupModel.SocialAmbassadorModel
-
-<div class="card-body border-top">
-    <div class="custom-control custom-checkbox">
-        <input type="checkbox" class="custom-control-input" id="social-ambassador" name="socialAmbassador" value="true" checked="@Model.Selected" />
-        <label class="custom-control-label" for="social-ambassador">@Localizer["Jeg vil være sosialambassadør"]</label>
-        <button type="button" class="btn btn-link btn-sm p-0 ml-2 align-baseline" data-toggle="modal" data-target="#social-ambassador-info">@Localizer["Les mer"]</button>
-    </div>
-</div>
+@model SocialAmbassadorOffer
 
 <div class="modal fade" id="social-ambassador-info" tabindex="-1" role="dialog" aria-labelledby="social-ambassador-title" aria-hidden="true">
     <div class="modal-dialog" role="document">

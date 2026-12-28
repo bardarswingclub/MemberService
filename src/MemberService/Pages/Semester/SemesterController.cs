@@ -69,7 +69,7 @@ public class SemesterController : Controller
                     s.PartnerEmail,
                     s.SignedUpAt,
                     Status = s.Status.ToString(),
-                    SocialAmbassador = e.Semester.SocialAmbassadors.Any(a => a.UserId == s.UserId)
+                    s.SocialAmbassador
                 }))
             .ToListAsync();
 

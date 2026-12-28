@@ -31,6 +31,8 @@ public partial class CourseModel
 
     public string AllowPartnerSignupHelp { get; set; }
 
+    public bool AllowSocialAmbassador { get; set; }
+
     public CourseSignupModel Signup { get; set; }
 
     [Expressionify]
@@ -48,6 +50,7 @@ public partial class CourseModel
         AllowedRoles = e.SignupOptions.AllowedRoles,
         AllowPartnerSignup = e.SignupOptions.AllowPartnerSignup,
         AllowPartnerSignupHelp = e.SignupOptions.AllowPartnerSignupHelp,
+        AllowSocialAmbassador = e.SignupOptions.AllowSocialAmbassador,
         Signup = e.Signups
             .Select(s => CourseSignupModel.Create(s))
             .FirstOrDefault(s => s.UserId == userId)

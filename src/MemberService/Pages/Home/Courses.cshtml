@@ -66,14 +66,10 @@
             }
             else
             {
-                <partial name="_signupAdd" model="item" />
+                <partial name="_signupAdd" model="item" view-data='new ViewDataDictionary(ViewData) { ["SocialAmbassador"] = Model.SocialAmbassador is not null }' />
             }
         }
     </div>
-    @if (Model.SocialAmbassador is not null && (Model.OpenedClasses.Any() || Model.Sortable))
-    {
-        <partial name="_socialAmbassador" model="Model.SocialAmbassador" />
-    }
     @if (Model.OpenedClasses.Any())
     {
         <div class="card-body">
@@ -124,6 +120,11 @@
         <a asp-page="/Home/Fees">Jeg vil ikke gå kurs, jeg vil bare bli medlem</a>
     </div>
 </form>
+
+@if (Model.SocialAmbassador is not null)
+{
+    <partial name="~/Pages/Shared/_SocialAmbassadorInfo.cshtml" model="Model.SocialAmbassador" />
+}
 
 @section Scripts {
     <script src="~/js/sortable.js"></script>

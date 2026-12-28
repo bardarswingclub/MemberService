@@ -137,8 +137,7 @@ public class FeeServiceTests
     [Test]
     public async Task Classes_AmbassadorPaysOwnPrice()
     {
-        _database.Add(new SocialAmbassador { SemesterId = _semester.Id, UserId = UserId });
-        await _database.SaveChangesAsync();
+        await AddSignup(Status.Approved, socialAmbassador: true);
 
         var fee = (await _service.GetQuote(_user, Fee.Classes)).Fee;
 
@@ -150,10 +149,34 @@ public class FeeServiceTests
     public async Task Classes_AmbassadorChoiceDoesNotCarryOverToNextSemester()
     {
         var previous = new Semester { Title = "Våren 2026", SignupOpensAt = Now.AddMonths(-8) };
-        _database.Add(new SocialAmbassador { Semester = previous, UserId = UserId });
+        var signup = await AddSignup(Status.AcceptedAndPayed, socialAmbassador: true);
+        signup.Event.Semester = previous;
         await _database.SaveChangesAsync();
 
         (await _service.GetQuote(_user, Fee.Classes)).Fee.Amount.ShouldBe(300 + 1200);
+    }
+
+    [Test]
+    public async Task Classes_AmbassadorPriceRequiresSpotAsAmbassador()
+    {
+        await AddSignup(Status.Approved);
+        await AddSignup(Status.Pending, socialAmbassador: true);
+
+        (await _service.GetQuote(_user, Fee.Classes)).Fee.Amount.ShouldBe(300 + 1200);
+    }
+
+    [TestCase(true, false, false, true)]
+    [TestCase(false, false, false, false)]
+    [TestCase(true, true, false, false)]
+    [TestCase(true, false, true, false)]
+    public async Task SocialAmbassadorOffer(bool enabled, bool paid, bool exempt, bool expected)
+    {
+        (await _database.FeeSettings.SingleAsync()).SocialAmbassadorEnabled = enabled;
+        _user.ExemptFromClassesFee = exempt;
+        if (paid) _user.Payments.Add(new Payment { Amount = 1200, Description = "x", IncludesClasses = true, PayedAtUtc = Now });
+        await _database.SaveChangesAsync();
+
+        (await _service.GetSocialAmbassadorOffer(_user) is not null).ShouldBe(expected);
     }
 
     [TestCase(0, 0)]
@@ -222,12 +245,13 @@ public class FeeServiceTests
         _user.HasPayedClassesFeeThisSemester().ShouldBeTrue();
     }
 
-    private async Task<EventSignup> AddSignup(Status status, EventType type = EventType.Class, bool cancelled = false)
+    private async Task<EventSignup> AddSignup(Status status, EventType type = EventType.Class, bool cancelled = false, bool socialAmbassador = false)
     {
         var signup = new EventSignup
         {
             UserId = UserId,
             Status = status,
+            SocialAmbassador = socialAmbassador,
             Event = new Data.Event
             {
                 Title = "Kurs",

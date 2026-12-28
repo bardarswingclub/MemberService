@@ -397,6 +397,9 @@ namespace MemberService.Data.Migrations
                     b.Property<DateTime>("SignedUpAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("SocialAmbassador")
+                        .HasColumnType("bit");
+
                     b.Property<string>("SpecialNeeds")
                         .HasColumnType("nvarchar(max)");
 
@@ -460,6 +463,9 @@ namespace MemberService.Data.Migrations
 
                     b.Property<string>("AllowPartnerSignupHelp")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("AllowSocialAmbassador")
+                        .HasColumnType("bit");
 
                     b.Property<int>("AllowedRoles")
                         .HasColumnType("int");
@@ -1110,24 +1116,6 @@ namespace MemberService.Data.Migrations
                                     .HasPeriodEnd("PeriodEnd")
                                     .HasColumnName("PeriodEnd");
                             }));
-                });
-
-            modelBuilder.Entity("MemberService.Data.SocialAmbassador", b =>
-                {
-                    b.Property<Guid>("SemesterId")
-                        .HasColumnType("uniqueidentifier");
-
-                    b.Property<string>("UserId")
-                        .HasColumnType("nvarchar(450)");
-
-                    b.Property<DateTime>("ChosenAt")
-                        .HasColumnType("datetime2");
-
-                    b.HasKey("SemesterId", "UserId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("SocialAmbassadors");
                 });
 
             modelBuilder.Entity("MemberService.Data.SomeConsentRecord", b =>
@@ -1788,25 +1776,6 @@ namespace MemberService.Data.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("MemberService.Data.SocialAmbassador", b =>
-                {
-                    b.HasOne("MemberService.Data.Semester", "Semester")
-                        .WithMany("SocialAmbassadors")
-                        .HasForeignKey("SemesterId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("MemberService.Data.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Semester");
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("MemberService.Data.SomeConsentRecord", b =>
                 {
                     b.HasOne("MemberService.Data.User", "ChangedByAdmin")
@@ -1971,8 +1940,6 @@ namespace MemberService.Data.Migrations
                     b.Navigation("Courses");
 
                     b.Navigation("Roles");
-
-                    b.Navigation("SocialAmbassadors");
                 });
 
             modelBuilder.Entity("MemberService.Data.Survey", b =>

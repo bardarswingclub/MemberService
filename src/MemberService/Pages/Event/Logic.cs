@@ -56,7 +56,8 @@ public static class Logic
                 AllowPartnerSignupHelp = model.AllowPartnerSignupHelp,
                 AutoAcceptedSignups = model.AutoAcceptedSignups,
                 ExcludeOrigin = model.ExcludeOrigin,
-                ExcludeSpecialNeeds = model.ExcludeSpecialNeeds
+                ExcludeSpecialNeeds = model.ExcludeSpecialNeeds,
+                AllowSocialAmbassador = model.AllowSocialAmbassador
             },
             Organizers = { CreatorOrganizer(user) }
         };
@@ -84,6 +85,7 @@ public static class Logic
         entity.SignupOptions.AutoAcceptedSignups = model.AutoAcceptedSignups;
         entity.SignupOptions.ExcludeOrigin = model.ExcludeOrigin;
         entity.SignupOptions.ExcludeSpecialNeeds = model.ExcludeSpecialNeeds;
+        entity.SignupOptions.AllowSocialAmbassador = model.AllowSocialAmbassador;
     }
 
     public static void SetEventStatus(this Event model, string status, string date = null)
@@ -192,6 +194,7 @@ public static class Logic
                 AutoAcceptedSignups = signupOptions.AutoAcceptedSignups,
                 ExcludeOrigin = signupOptions.ExcludeOrigin,
                 ExcludeSpecialNeeds = signupOptions.ExcludeSpecialNeeds,
+                AllowSocialAmbassador = signupOptions.AllowSocialAmbassador,
                 IncludedInClassesFee = signupOptions.IncludedInClassesFee,
                 IncludedInTrainingFee = signupOptions.IncludedInTrainingFee,
                 PriceForMembers = signupOptions.PriceForMembers,
