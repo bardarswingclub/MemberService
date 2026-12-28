@@ -192,4 +192,7 @@
   <data name="Vil du bli medlem?" xml:space="preserve">
     <value>Do you want to become a member?</value>
   </data>
+  <data name="Kursavgiften dekker {0} kurs per semester. Dette er et ekstra kurs, som koster &lt;strong&gt;{1}&lt;/strong&gt;." xml:space="preserve">
+    <value>The classes fee covers {0} classes per semester. This is an extra class, which costs &lt;strong&gt;{1}&lt;/strong&gt;.</value>
+  </data>
 </root>

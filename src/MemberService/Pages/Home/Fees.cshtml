@@ -22,7 +22,7 @@
             }
             else
             {
-                <h2 class="font-weight-bold">@Model.MembershipFee.Fee.Amount,-</h2>
+                <h2 class="font-weight-bold">@Model.MembershipFee.Fee.Amount.ToString("0"),-</h2>
             }
             <small class="text-muted text-uppercase">per kalenderår</small>
             <p>
@@ -35,10 +35,10 @@
                 <a asp-page="/Account/Login" asp-route-returnUrl="/home/fees" class="btn btn-success">Bli medlem</a>
             </div>
         }
-        else if (Model.MembershipFee.Fee is Fee membershipFee)
+        else if (Model.MembershipFee.Fee is not null)
         {
             <div class="card-footer">
-                <vc:pay-fee label="Bli medlem" type=@Fee.Membership amount=@membershipFee.Amount />
+                <vc:pay-fee label="Bli medlem" type=@Fee.Membership />
             </div>
         }
     </div>
@@ -58,7 +58,7 @@
             }
             else
             {
-                <h2 class="font-weight-bold">@Model.TrainingFee.Fee.Amount,-</h2>
+                <h2 class="font-weight-bold">@Model.TrainingFee.Fee.Amount.ToString("0"),-</h2>
             }
             <small class="text-muted text-uppercase">per semester</small>
             <p>
@@ -75,10 +75,10 @@
                 <a asp-page="/Account/Login" asp-route-returnUrl="/home/fees" class="btn btn-success">Betal treningsavgift</a>
             </div>
         }
-        else if (Model.TrainingFee.Fee is Fee trainingFee)
+        else if (Model.TrainingFee.Fee is not null)
         {
             <div class="card-footer">
-                <vc:pay-fee label="Betal treningsavgift" type=@Fee.Training amount=@trainingFee.Amount />
+                <vc:pay-fee label="Betal treningsavgift" type=@Fee.Training />
             </div>
         }
     </div>
@@ -98,7 +98,7 @@
             }
             else
             {
-                <h2 class="font-weight-bold">@Model.ClassesFee.Fee.Amount,-</h2>
+                <h2 class="font-weight-bold">@Model.ClassesFee.Fee.Amount.ToString("0"),-</h2>
             }
             <small class="text-muted text-uppercase">per semester</small>
             <p>
@@ -127,10 +127,10 @@
                 <a asp-page="/Account/Login" asp-route-returnUrl="/home/fees" class="btn btn-success">Betal kursavgift</a>
             </div>
         }
-        else if(Model.ClassesFee.Fee is Fee classesFee)
+        else if(Model.ClassesFee.Fee is not null)
         {
             <div class="card-footer">
-                <vc:pay-fee label="Betal kursavgift" type=@Fee.Classes amount=@classesFee.Amount />
+                <vc:pay-fee label="Betal kursavgift" type=@Fee.Classes />
             </div>
         }
     </div>

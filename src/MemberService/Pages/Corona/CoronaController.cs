@@ -1,6 +1,7 @@
 ﻿namespace MemberService.Pages.Corona;
 
 using MemberService.Data;
+using MemberService.Services;
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,13 +13,16 @@ public class CoronaController : Controller
 {
     private readonly MemberContext _database;
     private readonly RefundService _refundService;
+    private readonly FeeService _feeService;
 
     public CoronaController(
         MemberContext database,
-        RefundService refundService)
+        RefundService refundService,
+        FeeService feeService)
     {
         _database = database;
         _refundService = refundService;
+        _feeService = feeService;
     }
 
     [HttpGet]
@@ -30,7 +34,7 @@ public class CoronaController : Controller
                 .Include(u => u.Payments)
                 .SingleUser(User);
 
-            var refund = user.GetCoronaRefundablePayments();
+            var refund = user.GetCoronaRefundablePayments(await _feeService.GetPrices());
 
             var model = new CoronaModel
             {
@@ -52,7 +56,7 @@ public class CoronaController : Controller
             .Include(u => u.Payments)
             .SingleUser(User);
 
-        var payments = user.GetCoronaRefundablePayments();
+        var payments = user.GetCoronaRefundablePayments(await _feeService.GetPrices());
 
         foreach (var (payment, amount) in payments)
         {

@@ -17,4 +17,6 @@ public class Semester
     public string SignupHelpText { get; set; }
 
     public ICollection<SemesterRole> Roles { get; set; } = new List<SemesterRole>();
+
+    public ICollection<SocialAmbassador> SocialAmbassadors { get; set; } = new List<SocialAmbassador>();
 }

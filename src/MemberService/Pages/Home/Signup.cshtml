@@ -1,8 +1,10 @@
 ﻿@page
 @model MemberService.Pages.Home.SignupPageModel
+@inject FeeService FeeService
 
 @{
     ViewData["Title"] = "Meld deg på kurs";
+    var prices = await FeeService.GetPrices();
     Layout = "~/Pages/_CoverLayout.cshtml";
 }
 
@@ -15,7 +17,14 @@
         <h5>Før du melder deg på kurs bør du lese dette. </h5>
         <ul>
             <li>Du finner <a href="https://bardarswingclub.com/index.php/kurs/" target="_blank">kursinfo</a> og <a href="https://bardarswingclub.com/index.php/kurs/kursplaner/" target="_blank">timeplan</a> på nettsiden vår.</li>
+            @if (prices.ExtraCoursePrice > 0)
+            {
+                <li>Kursavgiften dekker @FeeCalculation.CoursesIncludedInClassesFee kurs. Får du plass på flere, koster hvert ekstra kurs @prices.ExtraCoursePrice.FormatMoney() når du godtar plassen. Ikke meld deg på flere kurs enn du har kapasitet til å gå på, også mot slutten av semesteret.</li>
+            }
+            else
+            {
             <li>Du kan melde deg på så mange kurs du vil, du betaler den samme kursavgiften uansett, men ikke meld deg på flere kurs enn du har kapasitet til å gå på, også mot slutten av semesteret.</li>
+            }
             <li>Du vil bli gitt plass på kurs i den rekkefølgen du setter opp på listen; øverst blir høyest prioritert</li>
             <li>Nybegynnerkursene er svært populære; for å være med i trekning av plass må du melde deg på innen midnatt søndagen etter introkursene.</li>
             <li>Du kan melde deg på sammen en partner hvis dere er to som har veldig lyst til å gå sammen</li>

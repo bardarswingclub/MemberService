@@ -7,6 +7,7 @@ using Clave.ExtensionMethods;
 
 using MemberService.Data;
 using MemberService.Data.ValueTypes;
+using MemberService.Services;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -135,6 +136,16 @@ public static partial class Logic
     [Expressionify]
     public static bool CanEdit(this EventSignup e)
         => e.Status == Status.Pending || e.Status == Status.Recommended || e.Status == Status.WaitingList;
+
+    /// <summary>Avgiften som betales i samme steg som man godtar plassen, eller null om det ikke er noen.</summary>
+    public static string GetFeeType(this SignupRequirement requirement)
+        => requirement switch
+        {
+            SignupRequirement.MustPayClassesFee => Fee.Classes,
+            SignupRequirement.MustPayTrainingFee => Fee.Training,
+            SignupRequirement.MustBeMember => Fee.Membership,
+            _ => null
+        };
 
     [Expressionify]
     public static SignupRequirement GetRequirement(this User user, EventSignupOptions options)

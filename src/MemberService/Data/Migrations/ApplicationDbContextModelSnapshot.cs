@@ -520,6 +520,57 @@ namespace MemberService.Data.Migrations
                     b.ToTable("EventSignupOptions");
                 });
 
+            modelBuilder.Entity("MemberService.Data.FeeSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("ClassesPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("ExtraCoursePrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("MembershipPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("SocialAmbassadorEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal>("SocialAmbassadorPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("SocialAmbassadorText")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SocialAmbassadorTextEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("TrainingPrice")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("FeeSettings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ClassesPrice = 1200m,
+                            ExtraCoursePrice = 0m,
+                            MembershipPrice = 300m,
+                            SocialAmbassadorEnabled = false,
+                            SocialAmbassadorPrice = 0m,
+                            TrainingPrice = 600m
+                        });
+                });
+
             modelBuilder.Entity("MemberService.Data.Inventory.InventoryAsset", b =>
                 {
                     b.Property<Guid>("Id")
@@ -688,6 +739,109 @@ namespace MemberService.Data.Migrations
                         .HasFilter("[NormalizedName] IS NOT NULL");
 
                     b.ToTable("AspNetRoles", (string)null);
+                });
+
+            modelBuilder.Entity("MemberService.Data.MotivationAnswer", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("OptionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AnsweredAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "Year", "OptionId");
+
+                    b.HasIndex("OptionId");
+
+                    b.ToTable("MotivationAnswers");
+                });
+
+            modelBuilder.Entity("MemberService.Data.MotivationOption", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TitleEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MotivationOptions");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("6d6f7469-7661-7469-6f6e-000000000001"),
+                            Active = true,
+                            Order = 1,
+                            Title = "Bli bedre på sosialdansing",
+                            TitleEn = "Get better at social dancing"
+                        },
+                        new
+                        {
+                            Id = new Guid("6d6f7469-7661-7469-6f6e-000000000002"),
+                            Active = true,
+                            Order = 2,
+                            Title = "Møte og bli kjent med folk",
+                            TitleEn = "Meet and get to know people"
+                        },
+                        new
+                        {
+                            Id = new Guid("6d6f7469-7661-7469-6f6e-000000000003"),
+                            Active = true,
+                            Order = 3,
+                            Title = "Lære dansen",
+                            TitleEn = "Learn the dance"
+                        },
+                        new
+                        {
+                            Id = new Guid("6d6f7469-7661-7469-6f6e-000000000004"),
+                            Active = true,
+                            Order = 4,
+                            Title = "Få bedre teknikk",
+                            TitleEn = "Improve my technique"
+                        },
+                        new
+                        {
+                            Id = new Guid("6d6f7469-7661-7469-6f6e-000000000005"),
+                            Active = true,
+                            Order = 5,
+                            Title = "Danse sammen med partner eller venner",
+                            TitleEn = "Dance with my partner or friends"
+                        },
+                        new
+                        {
+                            Id = new Guid("6d6f7469-7661-7469-6f6e-000000000006"),
+                            Active = true,
+                            Order = 6,
+                            Title = "Forberede meg til workshop, camp, festival eller konkurranse",
+                            TitleEn = "Prepare for a workshop, camp, festival or competition"
+                        },
+                        new
+                        {
+                            Id = new Guid("6d6f7469-7661-7469-6f6e-000000000007"),
+                            Active = true,
+                            Order = 7,
+                            Title = "Trening og bevegelse",
+                            TitleEn = "Exercise and movement"
+                        });
                 });
 
             modelBuilder.Entity("MemberService.Data.Payment", b =>
@@ -956,6 +1110,24 @@ namespace MemberService.Data.Migrations
                                     .HasPeriodEnd("PeriodEnd")
                                     .HasColumnName("PeriodEnd");
                             }));
+                });
+
+            modelBuilder.Entity("MemberService.Data.SocialAmbassador", b =>
+                {
+                    b.Property<Guid>("SemesterId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("ChosenAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("SemesterId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("SocialAmbassadors");
                 });
 
             modelBuilder.Entity("MemberService.Data.SomeConsentRecord", b =>
@@ -1475,6 +1647,25 @@ namespace MemberService.Data.Migrations
                     b.Navigation("Borrow");
                 });
 
+            modelBuilder.Entity("MemberService.Data.MotivationAnswer", b =>
+                {
+                    b.HasOne("MemberService.Data.MotivationOption", "Option")
+                        .WithMany("Answers")
+                        .HasForeignKey("OptionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MemberService.Data.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Option");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("MemberService.Data.Payment", b =>
                 {
                     b.HasOne("MemberService.Data.User", "User")
@@ -1593,6 +1784,25 @@ namespace MemberService.Data.Migrations
                     b.Navigation("Semester");
 
                     b.Navigation("UpdatedByUser");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("MemberService.Data.SocialAmbassador", b =>
+                {
+                    b.HasOne("MemberService.Data.Semester", "Semester")
+                        .WithMany("SocialAmbassadors")
+                        .HasForeignKey("SemesterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("MemberService.Data.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Semester");
 
                     b.Navigation("User");
                 });
@@ -1731,6 +1941,11 @@ namespace MemberService.Data.Migrations
                     b.Navigation("UserRoles");
                 });
 
+            modelBuilder.Entity("MemberService.Data.MotivationOption", b =>
+                {
+                    b.Navigation("Answers");
+                });
+
             modelBuilder.Entity("MemberService.Data.Payment", b =>
                 {
                     b.Navigation("EventSignup");
@@ -1756,6 +1971,8 @@ namespace MemberService.Data.Migrations
                     b.Navigation("Courses");
 
                     b.Navigation("Roles");
+
+                    b.Navigation("SocialAmbassadors");
                 });
 
             modelBuilder.Entity("MemberService.Data.Survey", b =>

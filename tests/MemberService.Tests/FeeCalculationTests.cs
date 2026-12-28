@@ -9,12 +9,41 @@ using Shouldly;
 [TestFixture]
 public class FeeCalculationTests
 {
+    [TestCase(900, 300, Description = "Bare forskjellen fra treningsavgiften")]
+    [TestCase(500, 0, Description = "Aldri negativt beløp")]
+    public void TestClassesFee_AmbassadorWhoHasPayedTraining(int ambassadorPrice, int expected)
+    {
+        var user = new User
+        {
+            Payments =
+            {
+                new Payment { IncludesMembership = true, IncludesTraining = true, PayedAtUtc = TimeProvider.UtcNow }
+            }
+        };
+
+        var (status, fee) = user.GetClassesFee(new FeeSettings { SocialAmbassadorPrice = ambassadorPrice }, socialAmbassador: true);
+
+        status.ShouldBe(FeeStatus.Unpaid);
+        fee.Amount.ShouldBe(expected);
+        fee.IncludesClasses.ShouldBeTrue();
+    }
+
+    [Test]
+    public void TestClassesFee_AmbassadorPaysNormalPriceWhenPriceIsNotSet()
+        => new User().GetClassesFee(new FeeSettings(), socialAmbassador: true).Fee.Amount.ShouldBe(1500);
+
+    [TestCase(false, 100, false)]
+    [TestCase(true, 0, false)]
+    [TestCase(true, 100, true)]
+    public void TestSocialAmbassadorAvailable(bool enabled, int price, bool expected)
+        => new FeeSettings { SocialAmbassadorEnabled = enabled, SocialAmbassadorPrice = price }.SocialAmbassadorAvailable.ShouldBe(expected);
+
     [Test]
     public void TestMembershipFee_NoPayments()
     {
         var user = new User();
 
-        var (status, fee) = user.GetMembershipFee();
+        var (status, fee) = user.GetMembershipFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpaid);
 
@@ -37,7 +66,7 @@ public class FeeCalculationTests
                 }
         };
 
-        var (status, fee) = user.GetMembershipFee();
+        var (status, fee) = user.GetMembershipFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Paid);
 
@@ -55,7 +84,7 @@ public class FeeCalculationTests
                 }
         };
 
-        var (status, fee) = user.GetMembershipFee();
+        var (status, fee) = user.GetMembershipFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpaid);
 
@@ -72,7 +101,7 @@ public class FeeCalculationTests
     {
         var user = new User();
 
-        var (status, fee) = user.GetTrainingFee();
+        var (status, fee) = user.GetTrainingFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpaid);
 
@@ -96,7 +125,7 @@ public class FeeCalculationTests
                 }
         };
 
-        var (status, fee) = user.GetTrainingFee();
+        var (status, fee) = user.GetTrainingFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Paid);
 
@@ -115,7 +144,7 @@ public class FeeCalculationTests
                 }
         };
 
-        var (status, fee) = user.GetTrainingFee();
+        var (status, fee) = user.GetTrainingFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpaid);
 
@@ -138,7 +167,7 @@ public class FeeCalculationTests
                 }
         };
 
-        var (status, fee) = user.GetTrainingFee();
+        var (status, fee) = user.GetTrainingFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpaid);
 
@@ -155,7 +184,7 @@ public class FeeCalculationTests
     {
         var user = new User();
 
-        var (status, fee) = user.GetClassesFee();
+        var (status, fee) = user.GetClassesFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpaid);
 
@@ -180,7 +209,7 @@ public class FeeCalculationTests
                 }
         };
 
-        var (status, fee) = user.GetClassesFee();
+        var (status, fee) = user.GetClassesFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Paid);
 
@@ -200,7 +229,7 @@ public class FeeCalculationTests
                 }
         };
 
-        var (status, fee) = user.GetClassesFee();
+        var (status, fee) = user.GetClassesFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpaid);
 
@@ -223,7 +252,7 @@ public class FeeCalculationTests
                 }
         };
 
-        var (status, fee) = user.GetClassesFee();
+        var (status, fee) = user.GetClassesFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpaid);
 
@@ -247,7 +276,7 @@ public class FeeCalculationTests
                 }
         };
 
-        var (status, fee) = user.GetClassesFee();
+        var (status, fee) = user.GetClassesFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpaid);
 
@@ -267,7 +296,7 @@ public class FeeCalculationTests
             ExemptFromTrainingFee = true
         };
 
-        var (status, fee) = user.GetMembershipFee();
+        var (status, fee) = user.GetMembershipFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpaid);
 
@@ -287,7 +316,7 @@ public class FeeCalculationTests
             ExemptFromTrainingFee = true
         };
 
-        var (status, fee) = user.GetTrainingFee();
+        var (status, fee) = user.GetTrainingFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpayable);
 
@@ -302,7 +331,7 @@ public class FeeCalculationTests
             ExemptFromTrainingFee = true
         };
 
-        var (status, fee) = user.GetClassesFee();
+        var (status, fee) = user.GetClassesFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpaid);
 
@@ -326,7 +355,7 @@ public class FeeCalculationTests
                 }
         };
 
-        var (status, fee) = user.GetClassesFee();
+        var (status, fee) = user.GetClassesFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpaid);
 
@@ -347,7 +376,7 @@ public class FeeCalculationTests
             ExemptFromClassesFee = true
         };
 
-        var (status, fee) = user.GetMembershipFee();
+        var (status, fee) = user.GetMembershipFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpaid);
 
@@ -368,7 +397,7 @@ public class FeeCalculationTests
             ExemptFromClassesFee = true
         };
 
-        var (status, fee) = user.GetTrainingFee();
+        var (status, fee) = user.GetTrainingFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpayable);
 
@@ -384,7 +413,7 @@ public class FeeCalculationTests
             ExemptFromClassesFee = true
         };
 
-        var (status, fee) = user.GetClassesFee();
+        var (status, fee) = user.GetClassesFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpayable);
 
@@ -404,7 +433,7 @@ public class FeeCalculationTests
                 }
         };
 
-        var (status, fee) = user.GetClassesFee();
+        var (status, fee) = user.GetClassesFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Paid);
 
@@ -419,7 +448,7 @@ public class FeeCalculationTests
             ExemptFromClassesFee = true
         };
 
-        var (status, fee) = user.GetMembershipFee();
+        var (status, fee) = user.GetMembershipFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpaid);
 
@@ -439,7 +468,7 @@ public class FeeCalculationTests
             ExemptFromClassesFee = true
         };
 
-        var (status, fee) = user.GetTrainingFee();
+        var (status, fee) = user.GetTrainingFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpaid);
 
@@ -459,7 +488,7 @@ public class FeeCalculationTests
             ExemptFromClassesFee = true
         };
 
-        var (status, fee) = user.GetClassesFee();
+        var (status, fee) = user.GetClassesFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpayable);
 
@@ -478,7 +507,7 @@ public class FeeCalculationTests
                 }
         };
 
-        var (status, fee) = user.GetClassesFee();
+        var (status, fee) = user.GetClassesFee(new FeeSettings());
 
         status.ShouldBe(FeeStatus.Unpayable);
 

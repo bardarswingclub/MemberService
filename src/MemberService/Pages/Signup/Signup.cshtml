@@ -1,9 +1,11 @@
 @using MemberService.Data.ValueTypes
 @using MemberService.Pages.Signup
 @model SignupModel
+@inject FeeService FeeService
 
 @{
     ViewData["Title"] = Model.Title;
+    var prices = await FeeService.GetPrices();
     Layout = "~/Pages/_CoverLayout.cshtml";
 }
 
@@ -21,7 +23,7 @@
                     </p>
                     <ul>
                         <li>@Localizer["Det koster <strong>{0}</strong> å delta", Model.PriceForMembers.FormatMoney()]</li>
-                        <li>@Localizer["Kursavgiften koster <strong>{0}</strong> (dette semesteret).", FeeCalculation.ClassesFee.FormatMoney()]</li>
+                        <li>@Localizer["Kursavgiften koster <strong>{0}</strong> (dette semesteret).", prices.ClassesPrice.FormatMoney()]</li>
                     </ul>
                     <p>
                         @Localizer["Du kan melde deg på nå og betale først når du har fått plass."]
@@ -34,7 +36,7 @@
                         @Localizer["Dette arrangementet er kun åpent for medlemmer som har betalt kursavgift."]
                     </p>
                     <ul>
-                        <li>@Localizer["Kursavgiften koster <strong>{0}</strong> (dette semesteret).", FeeCalculation.ClassesFee.FormatMoney()]</li>
+                        <li>@Localizer["Kursavgiften koster <strong>{0}</strong> (dette semesteret).", prices.ClassesPrice.FormatMoney()]</li>
                     </ul>
                     <p>
                         @Localizer["Du kan melde deg på nå og betale først når du har fått plass."]
@@ -48,7 +50,7 @@
                     </p>
                     <ul>
                         <li>@Localizer["Det koster <strong>{0}</strong> å delta", Model.PriceForMembers.FormatMoney()]</li>
-                        <li>@Localizer["Treningsavgiften koster <strong>{0}</strong> (dette semesteret).", FeeCalculation.TrainingFee.FormatMoney()]</li>
+                        <li>@Localizer["Treningsavgiften koster <strong>{0}</strong> (dette semesteret).", prices.TrainingPrice.FormatMoney()]</li>
                     </ul>
                     <p>
                         @Localizer["Du kan melde deg på nå og betale først når du har fått plass."]
@@ -61,7 +63,7 @@
                         @Localizer["Dette arrangementet er kun åpent for medlemmer som har betalt treningsavgift/kursavgift."]
                     </p>
                     <ul>
-                        <li>@Localizer["Treningsavgiften koster <strong>{0}</strong> (dette semesteret).", FeeCalculation.TrainingFee.FormatMoney()]</li>
+                        <li>@Localizer["Treningsavgiften koster <strong>{0}</strong> (dette semesteret).", prices.TrainingPrice.FormatMoney()]</li>
                     </ul>
                     <p>
                         @Localizer["Du kan melde deg på nå og betale først når du har fått plass."]
@@ -75,7 +77,7 @@
                     </p>
                     <ul>
                         <li>@Localizer["Det koster <strong>{0}</strong> å delta", Model.PriceForMembers.FormatMoney()]</li>
-                        <li>@Localizer["Medlemskap i klubbens koster <strong>{0}</strong> (ut året).", FeeCalculation.MembershipFee.FormatMoney()]</li>
+                        <li>@Localizer["Medlemskap i klubbens koster <strong>{0}</strong> (ut året).", prices.MembershipPrice.FormatMoney()]</li>
                     </ul>
                     <p>
                         @Localizer["Du kan melde deg på nå og betale først når du har fått plass."]
@@ -88,7 +90,7 @@
                         @Localizer["Dette arrangementet er kun åpent for klubbens medlemmer."]
                     </p>
                     <ul>
-                        <li>@Localizer["Medlemskap i klubbens koster <strong>{0}</strong> (ut året).", FeeCalculation.MembershipFee.FormatMoney()]</li>
+                        <li>@Localizer["Medlemskap i klubbens koster <strong>{0}</strong> (ut året).", prices.MembershipPrice.FormatMoney()]</li>
                     </ul>
                     <p>
                         @Localizer["Du kan melde deg på nå og betale først når du har fått plass."]
@@ -114,7 +116,7 @@
                     {
                         <ul>
                             <li>@Localizer["Medlemmer av Bårdar Swing Club betaler kun <strong>{0}</strong> for å delta!", Model.PriceForMembers.FormatMoney()]</li>
-                            <li>@Localizer["Medlemskap koster <strong>{0}</strong> ut året og gir deg rabatt på dette og andre arrangementer.", FeeCalculation.MembershipFee.FormatMoney()]</li>
+                            <li>@Localizer["Medlemskap koster <strong>{0}</strong> ut året og gir deg rabatt på dette og andre arrangementer.", prices.MembershipPrice.FormatMoney()]</li>
                         </ul>
                     }
                     <p>

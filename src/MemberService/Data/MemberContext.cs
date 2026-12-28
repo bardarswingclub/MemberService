@@ -58,6 +58,14 @@ public class MemberContext : IdentityDbContext<User, MemberRole, string, Identit
 
     public DbSet<PlannedCourse> PlannedCourses { get; set; }
 
+    public DbSet<FeeSettings> FeeSettings { get; set; }
+
+    public DbSet<SocialAmbassador> SocialAmbassadors { get; set; }
+
+    public DbSet<MotivationOption> MotivationOptions { get; set; }
+
+    public DbSet<MotivationAnswer> MotivationAnswers { get; set; }
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);

@@ -11,4 +11,11 @@ public class SignupModel
     public bool Sortable { get; set; }
 
     public string SignupHelpText { get; set; }
+
+    public decimal ExtraCoursePrice { get; set; }
+
+    /// <summary>Null når valget ikke skal vises.</summary>
+    public SocialAmbassadorModel SocialAmbassador { get; set; }
+
+    public record SocialAmbassadorModel(decimal Price, string Text, bool Selected);
 }

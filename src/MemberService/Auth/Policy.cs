@@ -52,4 +52,6 @@ public enum Policy
     CanEditMemberConsent,
 
     CanPlanCourses,
+
+    CanEditPrices,
 }

@@ -75,6 +75,13 @@
                                 <a class="nav-link text-white" asp-page="/Payments/Index">Betalinger</a>
                             </li>
                         }
+                        @if (await AuthorizationService.IsAuthorized(User, Policy.CanEditPrices))
+                        {
+                            dividerNeeded = true;
+                            <li class="nav-item">
+                                <a class="nav-link text-white" asp-page="/Prices/Index">Priser</a>
+                            </li>
+                        }
                         @if (await AuthorizationService.IsAuthorized(User, Policy.CanBorrowInventory))
                         {
                             dividerNeeded = true;

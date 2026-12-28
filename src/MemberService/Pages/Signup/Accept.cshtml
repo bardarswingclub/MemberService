@@ -1,8 +1,10 @@
 ﻿@using MemberService.Pages.Signup
 @model AcceptModel
+@inject FeeService FeeService
 
 @{
     ViewData["Title"] = Model.Title;
+    var prices = await FeeService.GetPrices();
     Layout = "~/Pages/_CoverLayout.cshtml";
 }
 
@@ -87,6 +89,12 @@
                         @Localizer["Du må betale <strong>{0}</strong> for å godta plassen", Model.MustPayAmount.FormatMoney()]
                     </p>
                 </case>
+                @if (Model.ExtraCoursePrice > 0)
+                {
+                    <p>
+                        @Localizer["Kursavgiften dekker {0} kurs per semester. Dette er et ekstra kurs, som koster <strong>{1}</strong>.", FeeCalculation.CoursesIncludedInClassesFee, Model.ExtraCoursePrice.FormatMoney()]
+                    </p>
+                }
                 <case value=@SignupRequirement.None>
                     <p>
                         @Localizer["Trykk på knappen under for å godta plassen."]
@@ -101,10 +109,10 @@
                         <summary><h4 class="alert-heading d-inline">@Localizer["Vil du bli medlem?"]</h4></summary>
                         <ul>
                             <li>@Localizer["Dette arrangementet koster kun <strong>{0}</strong> for medlemmer av Bårdar Swing Club.", Model.MembersPrice.FormatMoney()]</li>
-                            <li>@Localizer["Medlemskap koster <strong>{0}</strong> ut året og gir deg rabatt på dette og andre arrangementer.", FeeCalculation.MembershipFee.FormatMoney()]</li>
+                            <li>@Localizer["Medlemskap koster <strong>{0}</strong> ut året og gir deg rabatt på dette og andre arrangementer.", prices.MembershipPrice.FormatMoney()]</li>
                         </ul>
                         <div class="text-center">
-                            <vc:pay-fee label="@Localizer["Bli medlem"].Value" type=@Fee.Membership amount=@FeeCalculation.MembershipFee />
+                            <vc:pay-fee label="@Localizer["Bli medlem"].Value" type=@Fee.Membership />
                         </div>
                     </details>
                 }
@@ -112,10 +120,17 @@
         </div>
 
         <form asp-action="acceptOrReject" asp-route-id="@Model.Id" method="POST" class="card-footer">
+            @if (Model.IsBlocked)
+            {
+                <partial name="~/Pages/Shared/_FeeBlocked.cshtml" model="Model.Quote" />
+            }
+            else
+            {
             <case value=@SignupRequirement.MustPayClassesFee>
+                <vc:motivation-survey />
                 <div class="dropdown position-relative">
                     <button class="btn btn-success btn-block" type="button" data-toggle="dropdown">
-                        @Localizer["Betal kursavgift - {0}", Model.MustPayAmount.FormatMoney()]
+                        @Localizer["Betal kursavgift - {0}", Model.TotalAmount.FormatMoney()]
                     </button>
                     <div class="dropdown-menu dropdown-menu-right w-100">
                         <button class="dropdown-item" type="submit" name="method" value="stripe">
@@ -132,7 +147,7 @@
             <case value=@SignupRequirement.MustPayTrainingFee>
                 <div class="dropdown position-relative">
                     <button class="btn btn-success btn-block" type="button" data-toggle="dropdown">
-                        @Localizer["Betal treningsavgfit - {0}", Model.MustPayAmount.FormatMoney()]
+                        @Localizer["Betal treningsavgfit - {0}", Model.TotalAmount.FormatMoney()]
                     </button>
                     <div class="dropdown-menu dropdown-menu-right w-100">
                         <button class="dropdown-item" type="submit" name="method" value="stripe">
@@ -149,7 +164,7 @@
             <case value=@SignupRequirement.MustBeMember>
                 <div class="dropdown position-relative">
                     <button class="btn btn-success btn-block" type="button" data-toggle="dropdown">
-                        @Localizer["Bli medlem - {0}", Model.MustPayAmount.FormatMoney()]
+                        @Localizer["Bli medlem - {0}", Model.TotalAmount.FormatMoney()]
                     </button>
                     <div class="dropdown-menu dropdown-menu-right w-100">
                         <button class="dropdown-item" type="submit" name="method" value="stripe">
@@ -166,7 +181,7 @@
             <case value=@SignupRequirement.MustPayMembersPrice>
                 <div class="dropdown position-relative">
                     <button class="btn btn-success btn-block" type="button" data-toggle="dropdown">
-                        @Localizer["Betal {0}", Model.MustPayAmount.FormatMoney()]
+                        @Localizer["Betal {0}", Model.TotalAmount.FormatMoney()]
                     </button>
                     <div class="dropdown-menu dropdown-menu-right w-100">
                         <button class="dropdown-item" type="submit" name="method" value="stripe">
@@ -183,7 +198,24 @@
             <case value=@SignupRequirement.MustPayNonMembersPrice>
                 <div class="dropdown position-relative">
                     <button class="btn btn-success btn-block" type="button" data-toggle="dropdown">
-                        @Localizer["Betal {0}", Model.MustPayAmount.FormatMoney()]
+                        @Localizer["Betal {0}", Model.TotalAmount.FormatMoney()]
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right w-100">
+                        <button class="dropdown-item" type="submit" name="method" value="stripe">
+                            <i class="bi-credit-card-fill mr-1"></i>
+                            @Localizer["Betal med kort"]
+                        </button>
+                        <button class="dropdown-item" type="submit" name="method" value="vipps">
+                            <svg class="mr-1" fill="none" viewBox="0 0 48 32" width="16" xmlns="http://www.w3.org/2000/svg"><rect fill="#ff5b24" height="32" rx="3.5" width="48"/><path clip-rule="evenodd" d="m27.864 12.2625c1.377 0 2.5571-1.0454 2.5571-2.548h.0003c0-1.50296-1.1804-2.548-2.5574-2.548-1.3767 0-2.5565 1.04504-2.5565 2.548 0 1.5026 1.1798 2.548 2.5565 2.548zm3.3437 4.1169c-1.705 2.221-3.5079 3.7566-6.6879 3.7566h.0004c-3.2444 0-5.7691-1.9602-7.7358-4.8349-.787-1.1763-1.9999-1.4375-2.8851-.8168-.8194.5882-1.0156 1.8296-.2621 2.9079 2.7206 4.149 6.4902 6.5661 10.8826 6.5661 4.0325 0 7.1796-1.9598 9.6378-5.2269.9176-1.2086.8849-2.45 0-3.1362-.8198-.654-2.0326-.4243-2.9499.7842z" fill="#fff" fill-rule="evenodd"/></svg>
+                            @Localizer["Betal med vipps"]
+                        </button>
+                    </div>
+                </div>
+            </case>
+            <case value=@SignupRequirement.MustPayExtraCourse>
+                <div class="dropdown position-relative">
+                    <button class="btn btn-success btn-block" type="button" data-toggle="dropdown">
+                        @Localizer["Betal {0}", Model.TotalAmount.FormatMoney()]
                     </button>
                     <div class="dropdown-menu dropdown-menu-right w-100">
                         <button class="dropdown-item" type="submit" name="method" value="stripe">
@@ -202,6 +234,7 @@
                     @Localizer["Godta plass"]
                 </button>
             </case>
+            }
             <details>
                 <summary>@Localizer["Nei takk"]</summary>
                 <button type="submit" name="accept" value="false" class="btn btn-outline-danger btn-block text-left">@Localizer["Jeg vil ikke delta"]</button>

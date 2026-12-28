@@ -5,6 +5,7 @@ using MemberService.Auth;
 using MemberService.Data;
 using MemberService.Data.ValueTypes;
 using MemberService.Pages.Signup;
+using MemberService.Services;
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Localization;
@@ -16,13 +17,16 @@ public class HomeController : Controller
 {
     private readonly MemberContext _database;
     private readonly IAuthorizationService _authorizationService;
+    private readonly FeeService _feeService;
 
     public HomeController(
         MemberContext database,
-        IAuthorizationService authorizationService)
+        IAuthorizationService authorizationService,
+        FeeService feeService)
     {
         _database = database;
         _authorizationService = authorizationService;
+        _feeService = feeService;
     }
 
     public async Task<IActionResult> Signup()
@@ -89,6 +93,12 @@ public class HomeController : Controller
             .WhereNotNull()
             .NotAny(c => c.Status != Status.Pending);
 
+        var prices = await _feeService.GetPrices();
+        var user = await _database.Users
+            .Include(u => u.Payments)
+            .AsNoTracking()
+            .SingleUser(userId);
+
         return View(new SignupModel
         {
             Courses = courses
@@ -97,7 +107,14 @@ public class HomeController : Controller
             OpenedClasses = availableCourses,
             OpensAt = semester.SignupOpensAt,
             Sortable = sortable,
-            SignupHelpText = semester.SignupHelpText
+            SignupHelpText = semester.SignupHelpText,
+            ExtraCoursePrice = prices.ExtraCoursePrice,
+            SocialAmbassador = CanChooseSocialAmbassador(user, prices)
+                ? new(
+                    prices.SocialAmbassadorPrice,
+                    prices.SocialAmbassadorText.OrEnglish(prices.SocialAmbassadorTextEn),
+                    await _feeService.IsSocialAmbassador(userId, semester.Id))
+                : null
         });
     }
 
@@ -105,7 +122,8 @@ public class HomeController : Controller
     public async Task<IActionResult> Courses(
         [FromForm] IReadOnlyList<Guid> classes,
         [FromForm] IReadOnlyList<RolePreference> roles,
-        [FromForm] IReadOnlyList<string> partners)
+        [FromForm] IReadOnlyList<string> partners,
+        [FromForm] bool socialAmbassador)
     {
         var items = new List<ClassSignup>();
         for (int i = 0; i < classes.Count; i++)
@@ -158,6 +176,8 @@ public class HomeController : Controller
             .Where(c => items.NotAny(i => i.Id == c.Id))
             .ToReadOnlyList();
 
+        await SetSocialAmbassador(user, socialAmbassador);
+
         await _database.SaveChangesAsync();
 
         return RedirectToPage("/Home/Survey");
@@ -174,6 +194,37 @@ public class HomeController : Controller
         );
 
         return LocalRedirect(returnUrl);
+    }
+
+    /// <summary>Valget styrer prisen på kursavgiften, så det kan bare endres frem til den er betalt.</summary>
+    private static bool CanChooseSocialAmbassador(User user, FeeSettings prices)
+        => prices.SocialAmbassadorAvailable
+        && !user.HasPayedClassesFeeThisSemester()
+        && !user.ExemptFromClassesFee;
+
+    private async Task SetSocialAmbassador(User user, bool selected)
+    {
+        if (!CanChooseSocialAmbassador(user, await _feeService.GetPrices())) return;
+
+        var semester = await _database.Semesters.Current();
+
+        if (semester is null || semester.SignupOpensAt > TimeProvider.UtcNow) return;
+
+        var existing = await _database.SocialAmbassadors.FindAsync(semester.Id, user.Id);
+
+        if (selected && existing is null)
+        {
+            _database.SocialAmbassadors.Add(new SocialAmbassador
+            {
+                SemesterId = semester.Id,
+                UserId = user.Id,
+                ChosenAt = TimeProvider.UtcNow
+            });
+        }
+        else if (!selected && existing is not null)
+        {
+            _database.SocialAmbassadors.Remove(existing);
+        }
     }
 
     private static bool IsAllowed(CourseModel course, RolePreference role)

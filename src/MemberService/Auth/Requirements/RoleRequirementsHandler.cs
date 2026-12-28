@@ -76,6 +76,8 @@ public class RoleRequirementsHandler : IAuthorizationHandler
 
             Policy.CanPlanCourses => user.IsInAnyRole(R.STYRET, R.INSTRUKTORKOORDINATOR),
 
+            Policy.CanEditPrices => user.IsInAnyRole(R.STYRET),
+
             _ => false,
         };
 }

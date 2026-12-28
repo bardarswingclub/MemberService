@@ -9,22 +9,23 @@ using Microsoft.EntityFrameworkCore;
 
 public class FeesModel : PageModel
 {
-    public (FeeStatus Status, Fee Fee) MembershipFee { get; set; }
+    public FeeQuote MembershipFee { get; set; }
 
-    public (FeeStatus Status, Fee Fee) TrainingFee { get; set; }
+    public FeeQuote TrainingFee { get; set; }
 
-    public (FeeStatus Status, Fee Fee) ClassesFee { get; set; }
+    public FeeQuote ClassesFee { get; set; }
 
     public async Task<IActionResult> OnGet(
-        [FromServices] MemberContext database)
+        [FromServices] MemberContext database,
+        [FromServices] FeeService feeService)
     {
         var user = await database.Users
             .Include(x => x.Payments)
             .SingleUser(User);
 
-        MembershipFee = user.GetMembershipFee();
-        TrainingFee = user.GetTrainingFee();
-        ClassesFee = user.GetClassesFee();
+        MembershipFee = await feeService.GetQuote(user, Fee.Membership);
+        TrainingFee = await feeService.GetQuote(user, Fee.Training);
+        ClassesFee = await feeService.GetQuote(user, Fee.Classes);
 
         return Page();
     }

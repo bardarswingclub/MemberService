@@ -70,6 +70,10 @@
             }
         }
     </div>
+    @if (Model.SocialAmbassador is not null && (Model.OpenedClasses.Any() || Model.Sortable))
+    {
+        <partial name="_socialAmbassador" model="Model.SocialAmbassador" />
+    }
     @if (Model.OpenedClasses.Any())
     {
         <div class="card-body">
@@ -94,6 +98,10 @@
             <ul>
                 <li>Har du lagt til alle kursene du vil delta på?</li>
                 <li>Har du lagt kursene i prioritert rekkefølge?</li>
+                @if (Model.ExtraCoursePrice > 0)
+                {
+                    <li>Kursavgiften dekker @FeeCalculation.CoursesIncludedInClassesFee kurs. Hvert kurs du får plass på utover det koster @Model.ExtraCoursePrice.FormatMoney()</li>
+                }
             </ul>
 
             <button type="submit" class="btn btn-success btn-block">Ja, jeg er ferdig!</button>

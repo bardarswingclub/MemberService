@@ -20,6 +20,11 @@ public class Fee
         IncludesClasses = includesClasses;
     }
 
+    public Fee WithExtraCourse(decimal extraCoursePrice)
+        => extraCoursePrice > 0
+            ? new($"{Description} og ekstra kurs", Amount + extraCoursePrice, IncludesMembership, IncludesTraining, IncludesClasses)
+            : this;
+
     public string Description { get; }
 
     public decimal Amount { get; }

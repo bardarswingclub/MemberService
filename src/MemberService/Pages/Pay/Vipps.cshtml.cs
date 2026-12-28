@@ -2,6 +2,7 @@
 using System;
 using System.Threading.Tasks;
 
+using MemberService.Auth;
 using MemberService.Data;
 using MemberService.Services;
 using MemberService.Services.Vipps;
@@ -10,7 +11,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-[Authorize]
+// Testside som gir medlemskap og kurs for en fast sum, og må ikke kunne brukes av medlemmer
+[Authorize(nameof(Policy.IsAdmin))]
 public class VippsModel : PageModel
 {
     private readonly IVippsPaymentService _vippsPaymentService;

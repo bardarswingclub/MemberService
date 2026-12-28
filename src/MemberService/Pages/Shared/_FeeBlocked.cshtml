@@ -1,0 +1,18 @@
+@model FeeQuote
+
+@if (Model.Block == FeeBlock.SignupNotStarted)
+{
+    <p class="text-muted mb-0">
+        @Localizer["Medlemskap kan betales når kurspåmeldingen har åpnet."]
+        @if (Model.SignupOpensAt is DateTime opensAt)
+        {
+            @Localizer["Kurspåmeldingen åpner {0}.", opensAt.DisplayOslo()]
+        }
+    </p>
+}
+else if (Model.Block == FeeBlock.NoCourseSpot)
+{
+    <p class="text-muted mb-0">
+        @Localizer["Kursavgiften kan betales når du har fått tildelt plass på et kurs."]
+    </p>
+}
