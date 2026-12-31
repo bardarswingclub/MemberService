@@ -61,7 +61,8 @@ public class ExternalLoginController : Controller
         {
             _logger.LogInformation("{Name} logged in with {LoginProvider} provider.", info.Principal.Identity.Name, info.LoginProvider);
 
-            var user = await _loginService.GetOrCreateUser(info.Principal.FindFirstValue(ClaimTypes.Email), info.Principal.FindFirstValue(ClaimTypes.Name));
+            // Adressen hos leverandøren kan være en annen enn brukerens, om en administrator har byttet den
+            var user = await _userManager.FindByLoginAsync(info.LoginProvider, info.ProviderKey);
 
             if (string.IsNullOrWhiteSpace(user.FullName))
             {

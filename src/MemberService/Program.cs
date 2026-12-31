@@ -51,6 +51,7 @@ services
     .AddScoped<Stripe.RefundService>()
     .AddScoped<IStripePaymentService, StripePaymentService>()
     .AddScoped<FeeService>()
+    .AddScoped<UserEmailService>()
     .AddScoped<ILoginService, LoginService>()
     .AddScoped<IPartialRenderer, PartialRenderer>()
     .AddScoped<IEmailService, EmailService>()

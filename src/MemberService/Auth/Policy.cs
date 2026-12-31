@@ -6,6 +6,7 @@ public enum Policy
 
     CanToggleRoles,
     CanToggleUserFeeExemption,
+    CanChangeUserEmail,
 
     CanCreateEvent,
 
