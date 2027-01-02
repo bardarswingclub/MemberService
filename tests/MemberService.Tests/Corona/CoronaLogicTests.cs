@@ -14,7 +14,7 @@ public class CoronaLogicTests
     {
         var user = new User();
 
-        user.CalculateCoronaRefund().ShouldBe(0m);
+        user.CalculateCoronaRefund(new FeeSettings()).ShouldBe(0m);
     }
 
     [Test]
@@ -32,7 +32,7 @@ public class CoronaLogicTests
                 }
         };
 
-        user.CalculateCoronaRefund().ShouldBe(0m);
+        user.CalculateCoronaRefund(new FeeSettings()).ShouldBe(0m);
     }
 
     [Test]
@@ -40,9 +40,9 @@ public class CoronaLogicTests
     {
         var user = new User();
 
-        user.Payments.Add(Payment(user.GetMembershipFee()));
+        user.Payments.Add(Payment(user.GetMembershipFee(new FeeSettings())));
 
-        user.CalculateCoronaRefund().ShouldBe(0m);
+        user.CalculateCoronaRefund(new FeeSettings()).ShouldBe(0m);
     }
 
     [Test]
@@ -50,9 +50,9 @@ public class CoronaLogicTests
     {
         var user = new User();
 
-        user.Payments.Add(Payment(user.GetTrainingFee()));
+        user.Payments.Add(Payment(user.GetTrainingFee(new FeeSettings())));
 
-        user.CalculateCoronaRefund().ShouldBe(FeeCalculation.TrainingFee / 2);
+        user.CalculateCoronaRefund(new FeeSettings()).ShouldBe(new FeeSettings().TrainingPrice / 2);
     }
 
     [Test]
@@ -60,9 +60,9 @@ public class CoronaLogicTests
     {
         var user = new User();
 
-        user.Payments.Add(Payment(user.GetClassesFee()));
+        user.Payments.Add(Payment(user.GetClassesFee(new FeeSettings())));
 
-        user.CalculateCoronaRefund().ShouldBe(FeeCalculation.ClassesFee / 2);
+        user.CalculateCoronaRefund(new FeeSettings()).ShouldBe(new FeeSettings().ClassesPrice / 2);
     }
 
     [Test]
@@ -70,9 +70,9 @@ public class CoronaLogicTests
     {
         var user = new User();
 
-        user.Payments.Add(Payment(user.GetTrainingFee(), years: -1));
+        user.Payments.Add(Payment(user.GetTrainingFee(new FeeSettings()), years: -1));
 
-        user.CalculateCoronaRefund().ShouldBe(0);
+        user.CalculateCoronaRefund(new FeeSettings()).ShouldBe(0);
     }
 
     [Test]
@@ -80,9 +80,9 @@ public class CoronaLogicTests
     {
         var user = new User();
 
-        user.Payments.Add(Payment(user.GetClassesFee(), years: -1));
+        user.Payments.Add(Payment(user.GetClassesFee(new FeeSettings()), years: -1));
 
-        user.CalculateCoronaRefund().ShouldBe(0);
+        user.CalculateCoronaRefund(new FeeSettings()).ShouldBe(0);
     }
 
     [Test]
@@ -90,10 +90,10 @@ public class CoronaLogicTests
     {
         var user = new User();
 
-        user.Payments.Add(Payment(user.GetMembershipFee()));
-        user.Payments.Add(Payment(user.GetTrainingFee()));
+        user.Payments.Add(Payment(user.GetMembershipFee(new FeeSettings())));
+        user.Payments.Add(Payment(user.GetTrainingFee(new FeeSettings())));
 
-        user.CalculateCoronaRefund().ShouldBe(FeeCalculation.TrainingFee / 2);
+        user.CalculateCoronaRefund(new FeeSettings()).ShouldBe(new FeeSettings().TrainingPrice / 2);
     }
 
     [Test]
@@ -101,11 +101,11 @@ public class CoronaLogicTests
     {
         var user = new User();
 
-        user.Payments.Add(Payment(user.GetMembershipFee()));
-        user.Payments.Add(Payment(user.GetTrainingFee()));
-        user.Payments.Add(Payment(user.GetClassesFee()));
+        user.Payments.Add(Payment(user.GetMembershipFee(new FeeSettings())));
+        user.Payments.Add(Payment(user.GetTrainingFee(new FeeSettings())));
+        user.Payments.Add(Payment(user.GetClassesFee(new FeeSettings())));
 
-        user.CalculateCoronaRefund().ShouldBe(FeeCalculation.ClassesFee / 2);
+        user.CalculateCoronaRefund(new FeeSettings()).ShouldBe(new FeeSettings().ClassesPrice / 2);
     }
 
     [Test]
@@ -113,10 +113,10 @@ public class CoronaLogicTests
     {
         var user = new User();
 
-        user.Payments.Add(Payment(user.GetTrainingFee()));
-        user.Payments.Add(Payment(user.GetClassesFee()));
+        user.Payments.Add(Payment(user.GetTrainingFee(new FeeSettings())));
+        user.Payments.Add(Payment(user.GetClassesFee(new FeeSettings())));
 
-        user.CalculateCoronaRefund().ShouldBe(FeeCalculation.ClassesFee / 2);
+        user.CalculateCoronaRefund(new FeeSettings()).ShouldBe(new FeeSettings().ClassesPrice / 2);
     }
 
     private static Payment Payment((FeeStatus FeeStatus, Fee Fee) tuple, int years = 0) => new Payment

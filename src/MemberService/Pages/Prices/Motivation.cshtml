@@ -1,0 +1,78 @@
+@page
+@model MotivationModel
+
+@{
+    ViewData["Title"] = "Kort undersøkelse";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@ViewData["Title"]</h2>
+    <a class="btn btn-outline-primary" asp-page="/Prices/Index">Priser</a>
+</div>
+
+<p>
+    «Hva motiverer deg til å gå på kurs i år?» vises når man betaler kursavgiften. Svaret hører til medlemmet og året, ikke til et bestemt kurs.
+</p>
+
+<div class="card mb-3">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Svar fra @Model.RespondentCount kursdeltakere</h5>
+        <form method="get">
+            <select class="custom-select" name="year" aria-label="År" onchange="this.form.submit()">
+                @foreach (var year in Model.Years)
+                {
+                    <option value="@year" selected="@(year == Model.Year)">@year</option>
+                }
+            </select>
+        </form>
+    </div>
+    <ul class="list-group list-group-flush">
+        @foreach (var result in Model.Results)
+        {
+            <li class="list-group-item">
+                @result.Title <span class="float-right">@result.Count</span>
+                <div class="progress mt-1">
+                    <div class="progress-bar" role="progressbar" style="width: @(Model.RespondentCount == 0 ? 0 : result.Count * 100 / Model.RespondentCount)%"></div>
+                </div>
+            </li>
+        }
+    </ul>
+</div>
+
+<form method="post" class="card">
+    <input type="hidden" asp-for="Year" />
+    <h5 class="card-header">Svaralternativer</h5>
+    <div class="card-body">
+        <table class="table table-sm">
+            <thead>
+                <tr>
+                    <th style="width: 6em">Rekkefølge</th>
+                    <th>Norsk</th>
+                    <th>Engelsk</th>
+                    <th>Vis</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (var i = 0; i < Model.Options.Count; i++)
+                {
+                    <tr>
+                        <td>
+                            <input type="hidden" asp-for="Options[i].Id" />
+                            <input class="form-control" asp-for="Options[i].Order" aria-label="Rekkefølge" />
+                        </td>
+                        <td>
+                            <input class="form-control" asp-for="Options[i].Title" aria-label="Norsk tekst" placeholder="@(Model.Options[i].Id is null ? "Nytt alternativ" : "")" />
+                            <span asp-validation-for="Options[i].Title" class="text-danger"></span>
+                        </td>
+                        <td><input class="form-control" asp-for="Options[i].TitleEn" aria-label="Engelsk tekst" /></td>
+                        <td><input asp-for="Options[i].Active" aria-label="Vis" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <small class="text-muted">Ta bort «Vis» for å slutte å bruke et alternativ. Svar som alt er gitt beholdes.</small>
+    </div>
+    <div class="card-footer">
+        <button type="submit" class="btn btn-success">Lagre</button>
+    </div>
+</form>

@@ -1,0 +1,77 @@
+@page "{id}"
+@model ChangeEmailModel
+
+@{
+    ViewData["Title"] = Model.Existing is null ? "Bytt e-postadresse" : "Slå sammen brukere";
+}
+
+<form method="post" class="card shadow-sm">
+    <h3 class="card-header">@ViewData["Title"]</h3>
+    <div class="card-body">
+        <input type="hidden" asp-for="NewEmail" />
+        <input type="hidden" name="currentEmail" value="@Model.Current.Email" />
+        <input type="hidden" name="mergeWithId" value="@Model.Existing?.Id" />
+
+        @if (Model.Existing is null)
+        {
+            <p>Du er i ferd med å bytte e-postadressen til <strong>@Model.Current.FullName</strong>:</p>
+            <p class="lead">@Model.Current.Email &rarr; <strong>@Model.NewEmail</strong></p>
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                <strong>@Model.NewEmail</strong> er allerede i bruk av en annen bruker. Vil du slå de to sammen?
+            </div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Beholdes</th>
+                        <th>Slås inn og slettes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th>Navn</th>
+                        <td><a asp-page="/Members/Details" asp-route-id="@Model.Current.Id" target="_blank">@Model.Current.FullName</a></td>
+                        <td><a asp-page="/Members/Details" asp-route-id="@Model.Existing.Id" target="_blank">@(Model.Existing.FullName ?? "(uten navn)")</a></td>
+                    </tr>
+                    <tr>
+                        <th>E-post</th>
+                        <td>@Model.Current.Email</td>
+                        <td>@Model.Existing.Email</td>
+                    </tr>
+                    <tr>
+                        <th>Betalinger</th>
+                        <td>@Model.Current.Payments</td>
+                        <td>@Model.Existing.Payments</td>
+                    </tr>
+                    <tr>
+                        <th>Påmeldinger</th>
+                        <td>@Model.Current.Signups</td>
+                        <td>@Model.Existing.Signups</td>
+                    </tr>
+                    <tr>
+                        <th>Roller</th>
+                        <td>@(Model.Current.Roles.Any() ? string.Join(", ", Model.Current.Roles) : "Ingen")</td>
+                        <td>@(Model.Existing.Roles.Any() ? string.Join(", ", Model.Existing.Roles) : "Ingen")</td>
+                    </tr>
+                </tbody>
+            </table>
+            <ul>
+                <li>Betalinger, påmeldinger, roller, fritak og historikk samles på én bruker.</li>
+                <li>Er begge påmeldt samme kurs eller arrangement, beholdes påmeldingen som er kommet lengst.</li>
+                <li>Har begge svart på samme undersøkelse, beholdes svaret til @Model.Current.FullName.</li>
+                <li>Brukeren får e-postadressen <strong>@Model.NewEmail</strong>.</li>
+            </ul>
+            <p class="text-danger font-weight-bold">Sammenslåingen kan ikke angres.</p>
+        }
+        <p class="text-muted mb-0">Brukeren må logge inn med den nye adressen. @Model.Current.Email kan ikke lenger brukes til denne kontoen.</p>
+    </div>
+    <div class="card-footer">
+        <button type="submit" class="btn @(Model.Existing is null ? "btn-success" : "btn-danger")">
+            @(Model.Existing is null ? "Ja, bytt e-postadresse" : "Ja, slå sammen brukerne")
+        </button>
+        <a class="btn btn-outline-secondary" asp-page="/Members/Details" asp-route-id="@Model.Current.Id">Avbryt</a>
+    </div>
+</form>

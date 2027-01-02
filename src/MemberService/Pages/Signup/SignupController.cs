@@ -19,17 +19,20 @@ public class SignupController : Controller
     private readonly MemberContext _database;
     private readonly IStripePaymentService _stripePaymentService;
     private readonly IVippsPaymentService _vippsPaymentService;
+    private readonly FeeService _feeService;
     private readonly RecaptchaSettings _recaptchaSettings;
 
     public SignupController(
         MemberContext database,
         IStripePaymentService stripePaymentService,
         IVippsPaymentService vippsPaymentService,
+        FeeService feeService,
         IOptions<RecaptchaSettings> recaptchaOptions)
     {
         _database = database;
         _stripePaymentService = stripePaymentService;
         _vippsPaymentService = vippsPaymentService;
+        _feeService = feeService;
         _recaptchaSettings = recaptchaOptions.Value;
     }
 
@@ -83,11 +86,11 @@ public class SignupController : Controller
                     Role = eventSignup.Role,
                     RolePreferences = eventSignup.RolePreferences != RolePreference.None ? eventSignup.RolePreferences : RolePreferenceExtensions.FromRole(eventSignup.Role),
                     PartnerEmail = eventSignup.PartnerEmail,
-                    CanEdit = eventSignup.CanEdit() && !ev.IsArchived && (ev.Options.RoleSignup || ev.SurveyId.HasValue)
+                    CanEdit = eventSignup.CanEdit() && !ev.IsArchived && (ev.Options.RoleSignup || ev.Options.AllowSocialAmbassador || ev.SurveyId.HasValue)
                 });
             }
 
-            return View("Accept", CreateAcceptModel(new()
+            return View("Accept", await CreateAcceptModel(new()
             {
                 Id = id,
                 Title = ev.Title,
@@ -132,6 +135,7 @@ public class SignupController : Controller
                     AllowedRoles = ev.Options.AllowedRoles.OrDefault(),
                     SignupHelp = ev.Options.SignupHelp,
                     SurveyId = ev.SurveyId,
+                    SocialAmbassador = ev.Options.AllowSocialAmbassador ? await _feeService.GetSocialAmbassadorOffer(user) : null,
                     CollectOrigin = ev.Type.CollectsParticipantInfo() && !ev.Options.ExcludeOrigin,
                     CollectSpecialNeeds = ev.Type.CollectsParticipantInfo() && !ev.Options.ExcludeSpecialNeeds
                 });
@@ -192,6 +196,9 @@ public class SignupController : Controller
 
         var signup = user.AddEventSignup(id, role, input.PartnerEmail, autoAccept);
         signup.RolePreferences = preferences;
+        signup.SocialAmbassador = input.SocialAmbassador
+            && model.SignupOptions.AllowSocialAmbassador
+            && await _feeService.GetSocialAmbassadorOffer(user) is not null;
 
         if (model.CollectsOrigin())
         {
@@ -234,7 +241,7 @@ public class SignupController : Controller
     }
 
     [HttpPost]
-    public async Task<IActionResult> AcceptOrReject(Guid id, [FromForm] bool accept, [FromForm] string method)
+    public async Task<IActionResult> AcceptOrReject(Guid id, [FromForm] bool accept, [FromForm] string method, [FromForm] Guid[] motivations)
     {
         var model = await _database.Events
             .Include(e => e.SignupOptions)
@@ -257,49 +264,33 @@ public class SignupController : Controller
         {
             if (signup?.Status == Status.Approved)
             {
-                var options = model.SignupOptions;
+                var requirement = user.GetRequirement(model.SignupOptions);
+                var extraCoursePrice = await _feeService.GetExtraCoursePrice(user, id);
 
-                var requirement = user.GetRequirement(options);
-
-                if (requirement == SignupRequirement.None)
+                if (requirement.GetFeeType() is string feeType)
                 {
-                    signup.Status = Status.AcceptedAndPayed;
-                    signup.AuditLog.Add("Accepted", user);
+                    return await PayFeeToAccept(signup, user, feeType, extraCoursePrice, method, motivations);
                 }
-                else
+
+                var price = extraCoursePrice + requirement switch
                 {
-                    CreateFeePayment createFeePayment = method == "vipps" ? CreateVippsPayment : CreateStripePayment;
+                    SignupRequirement.None => 0,
+                    SignupRequirement.MustPayMembersPrice => model.SignupOptions.PriceForMembers,
+                    SignupRequirement.MustPayNonMembersPrice => model.SignupOptions.PriceForNonMembers,
+                    _ => throw new Exception(),
+                };
+
+                if (price > 0)
+                {
+                    var title = extraCoursePrice > 0 ? $"Ekstra kurs: {model.Title}" : model.Title;
+
                     CreateEventPayment createEventPayment = method == "vipps" ? CreateVippsPayment : CreateStripePayment;
 
-                    return requirement switch
-                    {
-                        SignupRequirement.MustPayClassesFee => Redirect(await createFeePayment(
-                            id,
-                            user,
-                            user.GetClassesFee().Fee)),
-                        SignupRequirement.MustPayTrainingFee => Redirect(await createFeePayment(
-                            id,
-                            user,
-                            user.GetTrainingFee().Fee)),
-                        SignupRequirement.MustBeMember => Redirect(await createFeePayment(
-                            id,
-                            user,
-                            user.GetMembershipFee().Fee)),
-                        SignupRequirement.MustPayMembersPrice => Redirect(await createEventPayment(
-                            id,
-                            model.Title,
-                            model.Description,
-                            user,
-                            options.PriceForMembers)),
-                        SignupRequirement.MustPayNonMembersPrice => Redirect(await createEventPayment(
-                            id,
-                            model.Title,
-                            model.Description,
-                            user,
-                            options.PriceForNonMembers)),
-                        _ => throw new Exception(),
-                    };
+                    return Redirect(await createEventPayment(id, title, model.Description, user, price));
                 }
+
+                signup.Status = Status.AcceptedAndPayed;
+                signup.AuditLog.Add("Accepted", user);
             }
         }
         else
@@ -348,55 +339,66 @@ public class SignupController : Controller
         return RedirectToAction(nameof(Event), new { id });
     }
 
-    private static AcceptModel CreateAcceptModel(AcceptModel acceptModel, User user, EventSignupOptions options)
-        => user.GetRequirement(options) switch
+    private async Task<IActionResult> PayFeeToAccept(EventSignup signup, User user, string feeType, decimal extraCoursePrice, string method, Guid[] motivations)
+    {
+        var id = signup.EventId;
+        var quote = await _feeService.GetQuote(user, feeType, id);
+
+        // Siden forklarer hvorfor avgiften ikke kan betales ennå
+        if (!quote.CanPay) return RedirectToAction(nameof(Event), new { id });
+
+        var fee = quote.Fee.WithExtraCourse(extraCoursePrice);
+
+        if (fee.IncludesClasses)
         {
-            SignupRequirement.MustPayClassesFeeAndPrice => acceptModel with
-            {
-                Requirement = SignupRequirement.MustPayClassesFeeAndPrice,
-                MustPayAmount = user.GetClassesFee().Fee.Amount,
-                MembersPrice = options.PriceForMembers
-            },
-            SignupRequirement.MustPayClassesFee => acceptModel with
-            {
-                Requirement = SignupRequirement.MustPayClassesFee,
-                MustPayAmount = user.GetClassesFee().Fee.Amount
-            },
-            SignupRequirement.MustPayTrainingFeeAndPrice => acceptModel with
-            {
-                Requirement = SignupRequirement.MustPayTrainingFeeAndPrice,
-                MustPayAmount = user.GetTrainingFee().Fee.Amount,
-                MembersPrice = options.PriceForMembers
-            },
-            SignupRequirement.MustPayTrainingFee => acceptModel with
-            {
-                Requirement = SignupRequirement.MustPayTrainingFee,
-                MustPayAmount = user.GetTrainingFee().Fee.Amount
-            },
-            SignupRequirement.MustBeMemberAndPay => acceptModel with
-            {
-                Requirement = SignupRequirement.MustBeMemberAndPay,
-                MustPayAmount = user.GetMembershipFee().Fee.Amount,
-                MembersPrice = options.PriceForMembers
-            },
-            SignupRequirement.MustBeMember => acceptModel with
-            {
-                Requirement = SignupRequirement.MustBeMember,
-                MustPayAmount = user.GetMembershipFee().Fee.Amount
-            },
-            SignupRequirement.MustPayMembersPrice => acceptModel with
-            {
-                Requirement = SignupRequirement.MustPayMembersPrice,
-                MustPayAmount = options.PriceForMembers
-            },
-            SignupRequirement.MustPayNonMembersPrice => acceptModel with
-            {
-                Requirement = SignupRequirement.MustPayNonMembersPrice,
-                MustPayAmount = options.PriceForNonMembers,
-                MembersPrice = options.PriceForMembers
-            },
-            _ => acceptModel,
+            await _feeService.SaveMotivations(user.Id, motivations);
+        }
+
+        if (fee.Amount <= 0)
+        {
+            await _feeService.RegisterFreeFee(user, fee, signup);
+            return RedirectToAction(nameof(Event), new { id });
+        }
+
+        CreateFeePayment createFeePayment = method == "vipps" ? CreateVippsPayment : CreateStripePayment;
+
+        return Redirect(await createFeePayment(id, user, fee));
+    }
+
+    private async Task<AcceptModel> CreateAcceptModel(AcceptModel acceptModel, User user, EventSignupOptions options)
+    {
+        var requirement = user.GetRequirement(options);
+        var extraCoursePrice = await _feeService.GetExtraCoursePrice(user, acceptModel.Id);
+
+        acceptModel = acceptModel with
+        {
+            Requirement = requirement == SignupRequirement.None && extraCoursePrice > 0
+                ? SignupRequirement.MustPayExtraCourse
+                : requirement,
+            ExtraCoursePrice = extraCoursePrice,
+            MembersPrice = options.PriceForMembers
         };
+
+        switch (requirement)
+        {
+            case SignupRequirement.None:
+                return acceptModel;
+            case SignupRequirement.MustPayMembersPrice:
+                return acceptModel with { MustPayAmount = options.PriceForMembers };
+            case SignupRequirement.MustPayNonMembersPrice:
+                return acceptModel with { MustPayAmount = options.PriceForNonMembers };
+        }
+
+        var quote = await _feeService.GetQuote(user, requirement switch
+        {
+            SignupRequirement.MustPayClassesFeeAndPrice => Fee.Classes,
+            SignupRequirement.MustPayTrainingFeeAndPrice => Fee.Training,
+            SignupRequirement.MustBeMemberAndPay => Fee.Membership,
+            _ => requirement.GetFeeType()
+        }, acceptModel.Id);
+
+        return acceptModel with { Quote = quote, MustPayAmount = quote.Fee.Amount };
+    }
 
     private async Task<string> CreateVippsPayment(Guid eventId, string title, string description, User user, decimal amount)
     {

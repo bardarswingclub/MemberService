@@ -1,13 +1,24 @@
 ﻿@model MemberService.Components.PayFee.PayFeeViewComponent.Model
 
+@if (!Model.Quote.CanPay)
+{
+    <partial name="~/Pages/Shared/_FeeBlocked.cshtml" model="Model.Quote" />
+    return;
+}
+
 <form asp-controller="Pay" asp-action="Fee" method="post">
     <input type="hidden" name="type" value="@Model.Type" />
+    <input type="hidden" name="eventId" value="@Model.EventId" />
     @if (Model.OffersNewsletter)
     {
         <div class="custom-control custom-checkbox text-left mb-2">
             <input type="checkbox" class="custom-control-input" id="newsletter-@Model.Type" name="newsletter" value="true" />
             <label class="custom-control-label small" for="newsletter-@Model.Type">Om du ikke allerede mottar nyhetsbrevet vårt, kryss av her for å melde deg på!</label>
         </div>
+    }
+    @if (Model.AsksForMotivation)
+    {
+        <vc:motivation-survey />
     }
     <div class="dropdown d-inline position-relative">
         <button class="btn btn-success" type="button" data-toggle="dropdown">

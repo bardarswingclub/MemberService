@@ -21,6 +21,12 @@ using NodaTime.Text;
 
 public static class Extensions
 {
+    /// <summary>Velger engelsk tekst når siden vises på engelsk, og norsk om den engelske mangler.</summary>
+    public static string OrEnglish(this string norwegian, string english)
+        => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "en" && !string.IsNullOrWhiteSpace(english)
+            ? english
+            : norwegian;
+
     public static string FormatMoney(this decimal amount)
         => $"kr {amount:0},-";
 

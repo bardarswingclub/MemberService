@@ -5,6 +5,7 @@ using MemberService.Auth;
 using MemberService.Data;
 using MemberService.Data.ValueTypes;
 using MemberService.Pages.Signup;
+using MemberService.Services;
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Localization;
@@ -16,13 +17,16 @@ public class HomeController : Controller
 {
     private readonly MemberContext _database;
     private readonly IAuthorizationService _authorizationService;
+    private readonly FeeService _feeService;
 
     public HomeController(
         MemberContext database,
-        IAuthorizationService authorizationService)
+        IAuthorizationService authorizationService,
+        FeeService feeService)
     {
         _database = database;
         _authorizationService = authorizationService;
+        _feeService = feeService;
     }
 
     public async Task<IActionResult> Signup()
@@ -89,6 +93,12 @@ public class HomeController : Controller
             .WhereNotNull()
             .NotAny(c => c.Status != Status.Pending);
 
+        var prices = await _feeService.GetPrices();
+        var user = await _database.Users
+            .Include(u => u.Payments)
+            .AsNoTracking()
+            .SingleUser(userId);
+
         return View(new SignupModel
         {
             Courses = courses
@@ -97,7 +107,9 @@ public class HomeController : Controller
             OpenedClasses = availableCourses,
             OpensAt = semester.SignupOpensAt,
             Sortable = sortable,
-            SignupHelpText = semester.SignupHelpText
+            SignupHelpText = semester.SignupHelpText,
+            ExtraCoursePrice = prices.ExtraCoursePrice,
+            SocialAmbassador = await _feeService.GetSocialAmbassadorOffer(user)
         });
     }
 
@@ -105,7 +117,8 @@ public class HomeController : Controller
     public async Task<IActionResult> Courses(
         [FromForm] IReadOnlyList<Guid> classes,
         [FromForm] IReadOnlyList<RolePreference> roles,
-        [FromForm] IReadOnlyList<string> partners)
+        [FromForm] IReadOnlyList<string> partners,
+        [FromForm] IReadOnlyList<Guid> socialAmbassadors)
     {
         var items = new List<ClassSignup>();
         for (int i = 0; i < classes.Count; i++)
@@ -136,10 +149,15 @@ public class HomeController : Controller
             TempData.SetErrorMessage("Velg en danserolle som er tilgjengelig for kurset");
         }
 
+        var canBeSocialAmbassador = await _feeService.GetSocialAmbassadorOffer(user) is not null;
+
         foreach (var signup in addedSignups)
         {
             var eventSignup = user.AddEventSignup(signup.Id, signup.Role.ToRole(), signup.PartnerEmail, false, signup.Priority);
             eventSignup.RolePreferences = signup.Role;
+            eventSignup.SocialAmbassador = canBeSocialAmbassador
+                && socialAmbassadors.Contains(signup.Id)
+                && openedClasses.First(c => c.Id == signup.Id).AllowSocialAmbassador;
         }
 
         var changedSignups = openedClasses

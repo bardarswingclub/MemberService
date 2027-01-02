@@ -9,6 +9,19 @@
 <h2>@ViewData["Title"]</h2>
 <h3>@Model.Email</h3>
 
+@if (await AuthorizationService.IsAuthorized(User, Policy.CanChangeUserEmail))
+{
+    <button type="button" class="btn btn-link btn-sm p-0" data-toggle="collapse" data-target="#change-email" aria-expanded="false" aria-controls="change-email">Bytt e-postadresse</button>
+    <form class="collapse" id="change-email" method="get" action="@Url.Page("/Members/ChangeEmail", new { id = Model.Id })">
+        <div class="form-inline mt-2">
+            <label class="mr-2" for="new-email">Ny e-postadresse:</label>
+            <input type="email" class="form-control form-control-sm mr-2" id="new-email" name="newEmail" required />
+            <button type="submit" class="btn btn-sm btn-primary">Fortsett</button>
+        </div>
+        <small class="text-muted">Du må bekrefte før noe blir endret.</small>
+    </form>
+}
+
 <hr>
 
 <h5 class="d-flex justify-content-between">

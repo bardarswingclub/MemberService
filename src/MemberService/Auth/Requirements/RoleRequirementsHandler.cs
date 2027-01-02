@@ -35,6 +35,7 @@ public class RoleRequirementsHandler : IAuthorizationHandler
             Policy.IsAdmin => user.IsInAnyRole(R.ADMIN),
 
             Policy.CanToggleRoles => user.IsInAnyRole(R.ADMIN),
+            Policy.CanChangeUserEmail => user.IsInAnyRole(R.ADMIN),
             Policy.CanToggleUserFeeExemption => user.IsInAnyRole(R.STYRET),
 
             Policy.CanCreateEvent => user.IsInAnyRole(R.FESTKOM, R.STYRET),
@@ -75,6 +76,9 @@ public class RoleRequirementsHandler : IAuthorizationHandler
             Policy.CanEditMemberConsent => user.IsInAnyRole(R.STYRET),
 
             Policy.CanPlanCourses => user.IsInAnyRole(R.STYRET, R.INSTRUKTORKOORDINATOR),
+
+            Policy.CanEditPrices => user.IsInAnyRole(R.STYRET),
+            Policy.CanEditSocialAmbassador => user.IsInAnyRole(R.STYRET, R.INSTRUKTORKOORDINATOR),
 
             _ => false,
         };

@@ -236,7 +236,10 @@ public class StripePaymentService : IStripePaymentService
             .Include(u => u.Payments.Where(p => p.StripeChargeId == charge.Id))
             .Include(u => u.EventSignups)
                 .ThenInclude(s => s.AuditLog)
-            .FirstOrDefaultAsync(u => u.NormalizedEmail == email.ToUpperInvariant());
+            // Betalingen kan være registrert på en bruker som har byttet e-postadresse siden
+            .OrderByDescending(u => u.Payments.Any(p => p.StripeChargeId == charge.Id))
+            .FirstOrDefaultAsync(u => u.NormalizedEmail == email.ToUpperInvariant()
+                || u.Payments.Any(p => p.StripeChargeId == charge.Id));
 
         if (user is null)
         {

@@ -6,6 +6,7 @@ public enum Policy
 
     CanToggleRoles,
     CanToggleUserFeeExemption,
+    CanChangeUserEmail,
 
     CanCreateEvent,
 
@@ -52,4 +53,7 @@ public enum Policy
     CanEditMemberConsent,
 
     CanPlanCourses,
+
+    CanEditPrices,
+    CanEditSocialAmbassador,
 }

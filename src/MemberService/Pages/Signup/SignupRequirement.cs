@@ -10,5 +10,6 @@ public enum SignupRequirement
     MustBeMember,
     MustBeMemberAndPay,
     MustPayMembersPrice,
-    MustPayNonMembersPrice
+    MustPayNonMembersPrice,
+    MustPayExtraCourse
 }

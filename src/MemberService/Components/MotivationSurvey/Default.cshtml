@@ -1,0 +1,16 @@
+@model IReadOnlyList<MemberService.Components.MotivationSurvey.MotivationSurvey.Option>
+
+@if (Model.Any())
+{
+    <fieldset class="text-left mb-3">
+        <legend class="h6 mb-0">@Localizer["Hva motiverer deg til å gå på kurs i år?"]</legend>
+        <small class="text-muted d-block mb-2">@Localizer["Kryss av for alt som passer."]</small>
+        @foreach (var option in Model)
+        {
+            <div class="custom-control custom-checkbox">
+                <input type="checkbox" class="custom-control-input" id="motivation-@option.Id" name="motivations" value="@option.Id" checked="@option.Selected" />
+                <label class="custom-control-label small" for="motivation-@option.Id">@option.Title.OrEnglish(option.TitleEn)</label>
+            </div>
+        }
+    </fieldset>
+}

@@ -53,4 +53,7 @@ public class EventSignupOptions
 
     /// <summary>Skrur av spørsmålet om allergier og andre behov (på som standard).</summary>
     public bool ExcludeSpecialNeeds { get; set; }
+
+    /// <summary>Lar deltakere velge å være sosialambassadør på kurset, så lenge det også er på under Priser.</summary>
+    public bool AllowSocialAmbassador { get; set; }
 }

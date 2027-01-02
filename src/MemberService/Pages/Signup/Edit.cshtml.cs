@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 
 using MemberService.Data;
 using MemberService.Data.ValueTypes;
+using MemberService.Services;
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -14,10 +15,12 @@ using Microsoft.EntityFrameworkCore;
 public class EditModel : PageModel
 {
     private readonly MemberContext _database;
+    private readonly FeeService _feeService;
 
-    public EditModel(MemberContext database)
+    public EditModel(MemberContext database, FeeService feeService)
     {
         _database = database;
+        _feeService = feeService;
     }
 
     public string Title { get; set; }
@@ -43,6 +46,9 @@ public class EditModel : PageModel
     public bool CollectSpecialNeeds { get; set; }
 
     public RolePreference AllowedRoles { get; set; }
+
+    /// <summary>Null når valget ikke skal vises.</summary>
+    public SocialAmbassadorOffer SocialAmbassador { get; set; }
 
     public async Task<IActionResult> OnGet(Guid id, string redirectTo = null)
     {
@@ -76,13 +82,19 @@ public class EditModel : PageModel
         CollectSpecialNeeds = model.CollectsSpecialNeeds();
         AllowedRoles = model.SignupOptions.AllowedRoles.OrDefault();
 
+        if (model.SignupOptions.AllowSocialAmbassador)
+        {
+            SocialAmbassador = await _feeService.GetSocialAmbassadorOffer(await _database.GetUser(User.GetId()));
+        }
+
         Input = new()
         {
             Role = signup.Role,
             Preference = signup.RolePreferences != RolePreference.None ? signup.RolePreferences : RolePreferenceExtensions.FromRole(signup.Role),
             PartnerEmail = signup.PartnerEmail,
             Origin = signup.Origin,
-            SpecialNeeds = signup.SpecialNeeds
+            SpecialNeeds = signup.SpecialNeeds,
+            SocialAmbassador = signup.SocialAmbassador
         };
 
         return Page();
@@ -119,6 +131,11 @@ public class EditModel : PageModel
             eventSignup.RolePreferences = preferences;
             eventSignup.Role = model.SignupOptions.RoleSignup ? preferences.ToRole() : eventSignup.Role;
             eventSignup.PartnerEmail = input.PartnerEmail?.Trim().Normalize().ToUpperInvariant();
+
+            if (model.SignupOptions.AllowSocialAmbassador && await _feeService.GetSocialAmbassadorOffer(user) is not null)
+            {
+                eventSignup.SocialAmbassador = input.SocialAmbassador;
+            }
 
             if (model.CollectsOrigin())
             {

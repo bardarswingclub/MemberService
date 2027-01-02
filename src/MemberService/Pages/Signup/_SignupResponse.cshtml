@@ -46,4 +46,10 @@
     </div>
 }
 
+@if (Model.SocialAmbassador is not null)
+{
+    <partial name="~/Pages/Shared/_SocialAmbassadorChoice.cshtml" model='("Input.SocialAmbassador", "true", Model.Input?.SocialAmbassador ?? false, false)' />
+    <partial name="~/Pages/Shared/_SocialAmbassadorInfo.cshtml" model="Model.SocialAmbassador" />
+}
+
 <vc:survey-response id=Model.SurveyId />

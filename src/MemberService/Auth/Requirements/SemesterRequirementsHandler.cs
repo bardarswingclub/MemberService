@@ -95,6 +95,7 @@ public class SemesterRequirementsHandler : IAuthorizationHandler
             Policy.CanViewSemester => await CheckCurrentSemesterRole(user, R.Instructor, R.Coordinator),
             Policy.CanEditSemesterRoles => await CheckCurrentSemesterRole(user, R.Coordinator),
             Policy.CanPreviewSemesterSignup => await CheckCurrentSemesterRole(user, R.Coordinator),
+            Policy.CanEditSocialAmbassador => await CheckCurrentSemesterRole(user, R.Coordinator),
 
             _ => false,
         };

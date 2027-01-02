@@ -31,6 +31,10 @@ public partial class CourseSignupModel
 
     public bool AllowPartnerSignup { get; set; }
 
+    public bool AllowSocialAmbassador { get; set; }
+
+    public bool SocialAmbassador { get; set; }
+
     [Expressionify]
     public static CourseSignupModel Create(EventSignup s) => new()
     {
@@ -44,5 +48,7 @@ public partial class CourseSignupModel
         PartnerEmail = s.PartnerEmail,
         RoleSignup = s.Event.SignupOptions.RoleSignup,
         AllowPartnerSignup = s.Event.SignupOptions.AllowPartnerSignup,
+        AllowSocialAmbassador = s.Event.SignupOptions.AllowSocialAmbassador,
+        SocialAmbassador = s.SocialAmbassador,
     };
 }

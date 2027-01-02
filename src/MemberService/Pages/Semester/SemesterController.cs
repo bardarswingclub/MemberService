@@ -68,7 +68,8 @@ public class SemesterController : Controller
                     s.Role,
                     s.PartnerEmail,
                     s.SignedUpAt,
-                    Status = s.Status.ToString()
+                    Status = s.Status.ToString(),
+                    s.SocialAmbassador
                 }))
             .ToListAsync();
 
